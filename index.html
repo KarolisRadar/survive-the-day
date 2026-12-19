@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SURVIVE THE DAY — 1 diena: Kelionė pas uošvienę</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --surface: #1d2126;
+      --surface-2: #252b32;
+      --border: #2e343d;
+      --border-dark: #000000;
+      --text: #e6ebf0;
+      --text-muted: #9aa3ad;
+      --slate: #d0d6dc;
+      --amber: #e6b800;
+      --red: #d63031;
+      --teal: #00a896;
+      --shadow: 4px 4px 0 #000;
+      --shadow-sm: 2px 2px 0 #000;
+      --font-title: 'Impact', 'Arial Narrow', 'Trebuchet MS', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+    /* Subtle concrete noise texture overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Main mobile-first shell */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #171a1f 0%, #121417 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        background: radial-gradient(circle at top, #1f242b 0%, #0b0d0f 85%);
+        padding: 14px 0;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        max-height: 940px;
+        border: 2.5px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 8px 8px 0 #000;
+        overflow-y: auto;
+      }
+    }
+
+    /* Triple diagonal tracksuit stripe motif */
+    .stripes {
+      display: inline-flex;
+      gap: 4px;
+      height: 18px;
+      align-items: stretch;
+    }
+    .stripes span {
+      display: block;
+      width: 5px;
+      background: var(--slate);
+      opacity: 0.78;
+      transform: skewX(-20deg);
+    }
+    .stripes.amber span {
+      background: var(--amber);
+      opacity: 0.9;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 12px 14px 16px;
+      gap: 11px;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .screen.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Comic card */
+    .card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .card-accent-top {
+      height: 5px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #000,
+        #000 7px,
+        var(--amber) 7px,
+        var(--amber) 14px
+      );
+      border-bottom: 2px solid #000;
+    }
+
+    /* Topbars & Sticky HUD */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(18, 20, 23, 0.96);
+      backdrop-filter: blur(6px);
+      margin: -12px -14px 2px;
+      padding: 10px 14px 9px;
+      border-bottom: 2.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-progress {
+      width: 100%;
+      height: 5px;
+      background: #0c0e10;
+      border: 1px solid #000;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .step-progress-fill {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.28s ease;
+    }
+
+    /* 3 Stat Bars */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .stat-box {
+      background: #14171b;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+    }
+    .stat-box.critical {
+      border-color: var(--red);
+      animation: critPulse 0.7s infinite;
+    }
+    @keyframes critPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+      50% { box-shadow: 0 0 0 2px rgba(214, 48, 49, 0.7); }
+    }
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .stat-track {
+      width: 100%;
+      height: 7px;
+      background: #090a0c;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .stat-fill {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* Typography */
+    .title-main {
+      font-family: var(--font-title);
+      font-size: 2.5rem;
+      line-height: 0.94;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--amber);
+      text-shadow: 3px 3px 0 #000;
+      margin: 0;
+      text-align: center;
+    }
+    .subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 5px 0 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border: 2px solid #000;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-slate { background: #363d47; color: var(--text); }
+    .badge-red { background: var(--red); color: #fff; }
+    .badge-amber { background: var(--amber); color: #000; }
+    .badge-teal { background: var(--teal); color: #071412; }
+
+    /* SVG Art Box */
+    .art-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 210px;
+      background: #101215;
+      border-bottom: 2.5px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .art-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scene-stamp {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--amber);
+      color: #000;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border: 2px solid #000;
+      box-shadow: 2px 2px 0 #000;
+      text-transform: uppercase;
+      z-index: 2;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .story-body {
+      padding: 12px 13px;
+      font-size: 0.95rem;
+      line-height: 1.44;
+      color: var(--text);
+    }
+
+    /* Buttons — touch-friendly, no sticky mobile hover */
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2.5px solid var(--border);
+      border-radius: 7px;
+      box-shadow: var(--shadow);
+      font-family: var(--font-title);
+      font-size: 1.12rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #000;
+    }
+    .btn-amber {
+      background: var(--amber);
+      color: #000;
+      border-color: #000;
+    }
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      border-color: #000;
+    }
+    .btn-teal {
+      background: var(--teal);
+      color: #061311;
+      border-color: #000;
+    }
+    .btn-ghost {
+      min-height: 42px;
+      background: transparent;
+      border: 2px dashed var(--border);
+      box-shadow: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .icon-btn {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 5px 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .icon-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Strictly identical, neutral choice buttons (ZERO hints/odds/colors) */
+    .choices-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: auto;
+    }
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 13px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2.5px solid var(--border);
+      border-radius: 7px;
+      box-shadow: var(--shadow);
+      font-family: var(--font-body);
+      font-size: 0.93rem;
+      font-weight: 700;
+      line-height: 1.32;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: transform 0.07s ease, box-shadow 0.07s ease;
+    }
+    .choice-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 #000;
+    }
+    .choice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .choice-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: #121417;
+      color: var(--amber);
+      border: 2px solid #000;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    @media (hover: hover) {
+      .choice-btn:hover:not(:disabled) { background: #2f3640; }
+      .btn:hover:not(:disabled) { filter: brightness(1.07); }
+      .icon-btn:hover { background: #2f3640; }
+    }
+
+    /* Inline Outcome Card between scenes */
+    .outcome-card {
+      background: #171c21;
+      border: 2.5px solid var(--teal);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border: 2px solid #000;
+      border-radius: 4px;
+    }
+    .chip-good { background: var(--teal); color: #061311; }
+    .chip-bad { background: var(--red); color: #fff; }
+
+    /* Impact Shake & Flash */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      14% { transform: translate(-8px, 4px); }
+      28% { transform: translate(8px, -4px); }
+      42% { transform: translate(-6px, -3px); }
+      56% { transform: translate(6px, 3px); }
+      72% { transform: translate(-3px, 2px); }
+    }
+    .shake {
+      animation: screenShake 0.44s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(214, 48, 49, 0.52);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 900;
+      transition: opacity 0.12s ease-out;
+    }
+    #flash-overlay.active { opacity: 1; }
+
+    /* Hidden Suspense Roll Overlay (NO numbers, NO percentages) */
+    #fate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 11, 13, 0.9);
+      z-index: 950;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #fate-overlay.active { display: flex; }
+    .fate-card {
+      width: 100%;
+      max-width: 310px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 6px 6px 0 #000;
+      padding: 20px 18px;
+      text-align: center;
+    }
+    .fate-pulse {
+      animation: cardPulse 0.42s infinite alternate ease-in-out;
+    }
+    @keyframes cardPulse {
+      from { transform: scale(0.97) rotate(-1deg); }
+      to { transform: scale(1.03) rotate(1deg); }
+    }
+    .fate-title {
+      font-family: var(--font-title);
+      font-size: 1.55rem;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      text-shadow: 2px 2px 0 #000;
+    }
+    .fate-icon {
+      font-size: 3rem;
+      margin: 12px 0;
+      display: inline-block;
+    }
+    .fate-sub {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Locked teaser day cards */
+    .day-locked {
+      opacity: 0.56;
+      background: #171a1e;
+      box-shadow: 2px 2px 0 #000;
+    }
+
+    /* Chain death callout */
+    .chain-box {
+      background: rgba(230, 184, 0, 0.12);
+      border: 2px solid var(--amber);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      line-height: 1.38;
+      color: #f6e7ae;
+    }
+
+    /* GĖDOS KNYGA Modal */
+    #journal-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 10, 12, 0.88);
+      z-index: 920;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #journal-modal.active { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      background: var(--bg);
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 6px 6px 0 #000;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 12px 14px;
+      background: var(--surface);
+      border-bottom: 2.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .journal-item {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow-sm);
+    }
+    .journal-item.locked {
+      background: #15181c;
+      border-style: dashed;
+      box-shadow: none;
+      opacity: 0.72;
+    }
+    .modal-footer {
+      padding: 10px 12px;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .confirm-strip {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: #271516;
+      border: 2px solid var(--red);
+      border-radius: 6px;
+      padding: 9px;
+      font-size: 0.83rem;
+      text-align: center;
+    }
+    .confirm-strip.active { display: flex; }
+  </style>
+</head>
+<body>
+  <div id="flash-overlay"></div>
+
+  <!-- Suspense Overlay (be jokių skaičių ar procentų) -->
+  <div id="fate-overlay" aria-live="polite">
+    <div class="fate-card fate-pulse" id="fate-card">
+      <div class="card-accent-top" style="margin:-20px -18px 16px;"></div>
+      <div id="fate-title" class="fate-title">LIKIMAS SPRENDŽIA…</div>
+      <div id="fate-icon" class="fate-icon">💀</div>
+      <div id="fate-sub" class="fate-sub">Tikrinama sėkmė…</div>
+    </div>
+  </div>
+
+  <!-- GĖDOS KNYGA MODAL -->
+  <div id="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-heading">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div id="journal-heading" style="font-family:var(--font-title); font-size:1.3rem; color:var(--amber); letter-spacing:0.05em;">GĖDOS KNYGA</div>
+          <div id="journal-summary" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);">Rastos mirtys: 0 / 0</div>
+        </div>
+        <button id="btn-close-journal" class="icon-btn" aria-label="Uždaryti">✕</button>
+      </div>
+      <div class="modal-body" id="journal-list"></div>
+      <div class="modal-footer">
+        <div id="reset-confirm" class="confirm-strip">
+          <div>Tikrai ištrinti visas atrastas mirtis ir geriausią žingsnį?</div>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-reset-yes" class="btn btn-red" style="min-height:42px; font-size:0.9rem;">Taip, ištrinti</button>
+            <button id="btn-reset-no" class="btn" style="min-height:42px; font-size:0.9rem;">Atšaukti</button>
+          </div>
+        </div>
+        <button id="btn-reset-open" class="btn btn-ghost">Išvalyti progresą</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-shell" id="app-shell">
+
+    <!-- ==================== 1. PAGRINDINIS MENIU ==================== -->
+    <section id="screen-menu" class="screen active">
+      <div class="topbar">
+        <div class="stripes amber"><span></span><span></span><span></span></div>
+        <button class="icon-btn sound-toggle" aria-label="Perjungti garsą">Garsas: ON</button>
+      </div>
+
+      <header style="padding: 2px 0 4px;">
+        <h1 class="title-main">SURVIVE<br>THE DAY</h1>
+        <p class="subtitle">Lietuviškas juodasis humoras</p>
+      </header>
+
+      <div class="card">
+        <div class="art-box" id="menu-art"></div>
+        <div style="padding: 13px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--amber); font-weight:900;">1 DIENA</div>
+              <div style="font-family:var(--font-title); font-size:1.38rem; letter-spacing:0.03em;">Kelionė pas uošvienę</div>
+            </div>
+            <span id="menu-status-badge" class="badge badge-slate">NEĮVEIKTA</span>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.76rem; color:var(--text-muted);">
+            <span id="menu-best-step">Geriausias žingsnis: 0 / 25</span>
+            <span id="menu-deaths-count">Rastos mirtys: 0 / 0</span>
+          </div>
+
+          <button id="btn-start" class="btn btn-amber">▶ PRADĖTI DIENĄ</button>
+          <button id="btn-journal-menu" class="btn">📖 GĖDOS KNYGA</button>
+        </div>
+      </div>
+
+      <div class="card day-locked" style="padding: 11px 13px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted);">2 DIENA</div>
+          <div style="font-weight:800; font-size:0.95rem;">🔒 Naujieji metai</div>
+        </div>
+        <span class="badge badge-slate">UŽRAKINTA — Greitai</span>
+      </div>
+
+      <div class="card day-locked" style="padding: 11px 13px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted);">3 DIENA</div>
+          <div style="font-weight:800; font-size:0.95rem;">🔒 Techninė apžiūra</div>
+        </div>
+        <span class="badge badge-slate">UŽRAKINTA — Greitai</span>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ŽAIDIMO EKRANAS ==================== -->
+    <section id="screen-game" class="screen">
+      <div class="sticky-hud">
+        <div class="topbar">
+          <div style="flex:1; min-width:0;">
+            <div id="hud-step-label" style="font-family:var(--font-mono); font-size:0.76rem; font-weight:900; color:var(--amber);">1 DIENA • ŽINGSNIS 1 / 25</div>
+            <div class="step-progress"><div id="hud-step-bar" class="step-progress-fill" style="width:4%;"></div></div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="icon-btn sound-toggle" title="Garsas">🔊</button>
+            <button id="btn-journal-game" class="icon-btn" title="Gėdos knyga">📖</button>
+            <button id="btn-menu-game" class="icon-btn" title="Meniu">Meniu</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box" id="box-gyvybe">
+            <div class="stat-top"><span>GYVYBĖ</span><span id="val-gyvybe">100</span></div>
+            <div class="stat-track"><div id="bar-gyvybe" class="stat-fill" style="width:100%; background:#d63031;"></div></div>
+          </div>
+          <div class="stat-box" id="box-kantrybe">
+            <div class="stat-top"><span>KANTRYBĖ</span><span id="val-kantrybe">85</span></div>
+            <div class="stat-track"><div id="bar-kantrybe" class="stat-fill" style="width:85%; background:#00a896;"></div></div>
+          </div>
+          <div class="stat-box" id="box-itarumas">
+            <div class="stat-top"><span>ĮTARUMAS</span><span id="val-itarumas">10</span></div>
+            <div class="stat-track"><div id="bar-itarumas" class="stat-fill" style="width:10%; background:#e6b800;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="art-box">
+          <div id="scene-stamp" class="scene-stamp">01 • KIEMO VARTAI</div>
+          <div id="scene-art" style="width:100%; height:100%;"></div>
+        </div>
+        <div id="scene-text" class="story-body"></div>
+      </article>
+
+      <!-- Choice buttons (hidden before outcome) -->
+      <div id="choices-stack" class="choices-stack"></div>
+
+      <!-- Inline outcome feedback card (shown after choice before next scene) -->
+      <div id="outcome-card" class="outcome-card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="outcome-badge" class="badge badge-teal">PAVYKO!</span>
+          <span id="outcome-step" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted);"></span>
+        </div>
+        <div id="outcome-text" style="font-size:0.93rem; line-height:1.4;"></div>
+        <div id="outcome-chips" class="chips-row"></div>
+        <button id="btn-next-scene" class="btn btn-teal">TOLYN →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MIRTIES EKRANAS ==================== -->
+    <section id="screen-death" class="screen">
+      <div class="topbar">
+        <span id="death-badge" class="badge badge-red">MIRTIS</span>
+        <span id="death-step-label" style="font-family:var(--font-mono); font-size:0.76rem; color:var(--text-muted);">Pasiektas žingsnis: 1 / 25</span>
+      </div>
+
+      <div style="text-align:center;">
+        <h2 id="death-headline" style="font-family:var(--font-title); font-size:2.35rem; color:var(--red); text-shadow:3px 3px 0 #000; margin:0; letter-spacing:0.05em;">TU MIREI</h2>
+      </div>
+
+      <div class="card">
+        <div class="art-box" id="death-art"></div>
+        <div style="padding:13px; display:flex; flex-direction:column; gap:9px;">
+          <div id="death-new-banner" class="badge badge-amber" style="align-self:flex-start; display:none;">NAUJA MIRTIS ĮRAŠYTA Į GĖDOS KNYGĄ!</div>
+          <div id="death-title" style="font-family:var(--font-title); font-size:1.45rem; color:var(--amber); letter-spacing:0.03em;"></div>
+          <div id="death-comment" style="font-size:0.94rem; line-height:1.44; color:var(--text);"></div>
+          <div id="death-chain-box" class="chain-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:9px; margin-top:auto;">
+        <button id="btn-retry-death" class="btn btn-red">↻ IŠ PRADŽIŲ</button>
+        <button id="btn-journal-death" class="btn">📖 GĖDOS KNYGA</button>
+        <button id="btn-menu-death" class="btn btn-ghost">← Į meniu</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PERGALĖS EKRANAS ==================== -->
+    <section id="screen-victory" class="screen">
+      <div class="topbar">
+        <span class="badge badge-teal">IŠGYVENTA</span>
+        <span class="badge badge-amber">25 / 25</span>
+      </div>
+
+      <div style="text-align:center;">
+        <h2 style="font-family:var(--font-title); font-size:2.45rem; color:var(--teal); text-shadow:3px 3px 0 #000; margin:0; letter-spacing:0.05em;">IŠGYVENAI!</h2>
+        <p class="subtitle">Prieš tave tik pirmadienis, bet šiandien tu laimėjai.</p>
+      </div>
+
+      <div class="card">
+        <div class="art-box" id="victory-art"></div>
+        <div style="padding:13px; display:flex; flex-direction:column; gap:10px;">
+          <div id="victory-final-text" style="font-size:0.93rem; line-height:1.42;"></div>
+          <div class="stats-grid" id="victory-stats"></div>
+          <div id="victory-meta" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--amber); text-align:center;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:9px; margin-top:auto;">
+        <button id="btn-play-again" class="btn btn-amber">↻ ŽAISTI DAR KARTĄ</button>
+        <button id="btn-journal-victory" class="btn">📖 GĖDOS KNYGA</button>
+        <button id="btn-menu-victory" class="btn btn-ghost">← Į meniu</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================
+       1. SAUGUS STORAGE SU ATMINIES ATSARGA (try/catch)
+       ============================================================ */
+    const STORAGE_KEY = 'survive_the_day_lt_25scenes_v1';
+    const memoryFallback = {};
+
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return memoryFallback[key] || null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch {
+        memoryFallback[key] = val;
+      }
+    }
+
+    /* ============================================================
+       2. WEB AUDIO API (saugus try/catch, atrakinimas pirmu tap'u)
+       ============================================================ */
+    const AudioFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function unlock() {
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      function tone(freq, type, dur, vol = 0.1, endFreq = null, delay = 0) {
+        if (!enabled) return;
+        try {
+          const c = unlock();
+          if (!c) return;
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+          }
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch {}
+      }
+
+      return {
+        unlock,
+        isEnabled: () => enabled,
+        setEnabled: (v) => { enabled = !!v; },
+        toggle: () => { enabled = !enabled; return enabled; },
+        click: () => tone(320, 'square', 0.045, 0.055, 180),
+        heartbeat: () => {
+          tone(76, 'sine', 0.11, 0.17, 36, 0);
+          tone(58, 'triangle', 0.09, 0.11, 28, 0.12);
+        },
+        success: () => {
+          tone(392, 'triangle', 0.1, 0.09, null, 0);
+          tone(493, 'triangle', 0.12, 0.09, null, 0.07);
+          tone(587, 'triangle', 0.18, 0.1, null, 0.14);
+        },
+        death: () => {
+          tone(98, 'sawtooth', 0.42, 0.2, 32, 0);
+          tone(72, 'square', 0.48, 0.12, 26, 0.05);
+          tone(54, 'triangle', 0.62, 0.22, 22, 0.08);
+        },
+        chainDeath: () => {
+          tone(130, 'sawtooth', 0.16, 0.18, 60, 0);
+          tone(92, 'sawtooth', 0.22, 0.2, 34, 0.15);
+          tone(64, 'square', 0.55, 0.18, 22, 0.28);
+        },
+        victory: () => {
+          tone(293.66, 'square', 0.14, 0.08, null, 0);
+          tone(369.99, 'square', 0.14, 0.08, null, 0.13);
+          tone(440.00, 'square', 0.14, 0.08, null, 0.26);
+          tone(587.33, 'triangle', 0.42, 0.14, null, 0.39);
+        }
+      };
+    })();
+
+    /* ============================================================
+       3. PAGRINDINIS MIRČIŲ KATALOGAS (3 būsenos + 10 grandininių + tiesioginės)
+       ============================================================ */
+    const DEATHS = {
+      // Būsenų mirtys (3)
+      stat_gyvybe: { title: 'Biologija pasidavė', type: 'BŪSENOS', comment: 'Tavo kūnas nusprendė, kad geriau jau ilsėtis nei dar kartą sėdėti prie šito stalo.' },
+      stat_kantrybe: { title: 'Nervinis lūžis', type: 'BŪSENOS', comment: 'Apsivertei stalą su mišraine ir uošvė pagaliau rado progą išbandyti seną ketaus keptuvę.' },
+      stat_itarumas: { title: 'Uošvė permatė sielą', type: 'BŪSENOS', comment: 'Per daug melo per vieną dieną. Uošvė užrakino duris, atėmė raktelius ir pasikvietė visus kaimynus liudininkais.' },
+
+      // Grandininės mirtys (10)
+      c_skambutis_tel: { title: 'Išduota žinutė', type: 'GRANDININĖ', cause: '2 žingsnis — palikai telefoną su draugo žinute „Gelbėk, bėgam!“', comment: 'Uošvė per tris sekundes perskaitė apie „garažą“ ir nusprendė, kad čia tavo paskutinė viešnagė.' },
+      c_misraine_tulikas: { title: 'Majonezo atpildas', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta 2024-ųjų Velykų mišrainė', comment: 'Medinė būdelė neatlaikė reaktyvinės traukos. Įrašytas į kaimo legendas.' },
+      c_batai_cepelinai: { title: 'Slidi tragedija', type: 'GRANDININĖ', cause: '3 žingsnis — purvini batai ant šventinio kilimo ir grindų', comment: 'Šlapios žymės tapo čiuožykla. 10 litrų verdančių cepelinų nusileido tiesiai ant tavęs.' },
+      c_samagonas_bulgarke: { title: 'Šešiasdešimt laipsnių ir apsukos', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Matyti dvi „bulgarkes“ vienu metu — bloga mintis. Pirštai išsiskyrė su ranka taikiai.' },
+      c_katilas_boom: { title: 'Sodybos kosmodromas', type: 'GRANDININĖ', cause: '8 žingsnis — užsuktas surūdijęs radiatoriaus ventilis', comment: 'Slėgis pasiekė orbitą. Katilinė tapo atviros koncepcijos terasa.' },
+      c_raktas_passat: { title: 'Variklio šūvis', type: 'GRANDININĖ', cause: '9 žingsnis — pamestas veržliaraktis variklio skyriuje', comment: 'Užvedus variklį, 17-os numerio raktas tapo šrapneliu ir sustabdė tavo karjerą.' },
+      c_skambutis_bt: { title: 'Garso sistema „Gėda“', type: 'GRANDININĖ', cause: '2 žingsnis — draugas vis dar laukia atsakymo apie garažą', comment: 'Visu garsu pasigirdo draugo balso žinutė: „Ar jau pabėgai nuo tos raganos?“ Pabaiga.' },
+      c_misraine_pirtis: { title: 'Garinė mišrainė', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta 2024-ųjų Velykų mišrainė', comment: '110 laipsnių ir 2024-ųjų majonezas susijungė į biocheminį sprogimą.' },
+      c_stiklainis_arbata: { title: 'Neaiški uogienė', type: 'GRANDININĖ', cause: '12 žingsnis — iš rūsio paimtas neaiškus stiklainis be etiketės', comment: 'Tai buvo ne uogienė, o 2012-ųjų uošvio sodo tepalas. Skonis įsimintinas.' },
+      c_suo_ambush: { title: 'Naktinė „Princesė“', type: 'GRANDININĖ', cause: '5 žingsnis — po stalu spyrėte „Princesei“', comment: 'Taksas pasikvietė draugų ir užbaigė reikalą prie malkinės be liudininkų.' },
+      c_samagonas_kopecios: { title: 'Gravitacijos egzaminas', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Kopėčios suposi lyg jachta per štormą. Palėpė laimėjo 1:0.' },
+      c_misraine_laiptai: { title: '14 kg ir pilvo revoliucija', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta 2024-ųjų Velykų mišrainė', comment: 'Netinkamu metu sustojai ant laiptų. Burokėliai ir moliūgai užpildė tavo gyvenimo spragą.' },
+      c_samagonas_griovys: { title: 'Paskutinis posūkis', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Girtas atbuliniu greičiu pataikei tiesiai į uošvio šulinį. Bent jau vandens netrūks.' },
+
+      // Tiesioginės / RNG mirtys
+      d_stulpas: { title: 'Betoninis sveikinimas', type: 'TIESIOGINĖ', comment: 'Stulpas pasirodė kietesnis už vokišką skardą ir tavo stuburą.' },
+      d_ragana: { title: 'Atviras mikrofonas', type: 'TIESIOGINĖ', comment: 'Uošvė stovėjo už durų ir tiksliai išgirdo, kur atvažiavai.' },
+      d_plyteles: { title: 'Skrydis koridoriuje', type: 'TIESIOGINĖ', comment: 'Kojinės ir sovietinės plytelės suveikė kaip ledo čiuožykla tiesiai pakaušiu į komodą.' },
+      d_kocelas: { title: 'Sultinga tiesa', type: 'TIESIOGINĖ', comment: 'Uošvė patikrino tavo medicininę kortelę ir argumentą surado keptuvėje.' },
+      d_misraine_busted: { title: 'Majonezo išdavystė', type: 'TIESIOGINĖ', comment: 'Šuo iškart sulojo ant tavęs, o uošvė pamatė mišrainę ant grindų. Teko valgyti visą dubenį iš karto.' },
+      d_suo_kulkna: { title: 'Taktinė klaida', type: 'TIESIOGINĖ', comment: '„Princesė“ atpažino alfa patiną ir pakvietė jį į ortopedijos skyrių per arteriją.' },
+      d_fikusas: { title: 'Cheminė ataka', type: 'TIESIOGINĖ', comment: 'Uošvio samagonas išdegino vazoną, o garai prarijo tave kartu su uošvės mylimiausiu augalu.' },
+      d_albumas: { title: 'Kultūrinis įžeidimas', type: 'TIESIOGINĖ', comment: 'Uošvė atsivertė puslapį su senu metaliniu kampu ir pataikė tiksliai į smilkinį.' },
+      d_langas: { title: 'Sovietinė gravitacija', type: 'TIESIOGINĖ', comment: 'Lango rėmas atsikabino nuo vyrių ir nusileido tiesiai ant tavo kaklo.' },
+      d_gara_ugnis: { title: 'Darwinas džiaugiasi', type: 'TIESIOGINĖ', comment: 'Garažo durys nuskrido tris metrus, o tu įgijai greitą naują šukuoseną.' },
+      d_220v: { title: 'Kaimo elektrikas', type: 'TIESIOGINĖ', comment: '220 voltų tau priminė, kad IT žinios saugiklio neužstoja.' },
+      d_tel_stalas: { title: 'Per greiti pirštai', type: 'TIESIOGINĖ', comment: 'Paspardei stalo koją, išpylė sriubą tiesiai uošvei į klumpes ir liko tik bėgti — nespėjai.' },
+      d_stiklainis_boom: { title: 'Rūsio granata', type: 'TIESIOGINĖ', comment: 'Fermentacija pasiekė kritinę masę. Stiklainis sprogo kaip sovietinė šampano butelio mina.' },
+      d_tulikas_durys: { title: 'Šventos ramybės kaina', type: 'TIESIOGINĖ', comment: 'Durys atsilapojo per stipriai ir gavai laikraščiu suvyniotu plytgaliu tiesiai į kaktą.' },
+      d_cepelinai_skrydis: { title: 'Verdantis baseinas', type: 'TIESIOGINĖ', comment: 'Uošvė išsigando tavo šūksnio, paslydo pati ir cepelinai atsidūrė ant tavo veido.' },
+      d_bulgarke_diskas: { title: 'Skriejantis diskas', type: 'TIESIOGINĖ', comment: 'Be apsaugos diskas sugalvojo skristi ne į lentą, o tiesiai į tave.' },
+      d_garai: { title: 'Lietuviškas geizeris', type: 'TIESIOGINĖ', comment: 'Atsisuko visas vožtuvas iškart ir virtai kaip koldūnas per 2 sekundes.' },
+      d_passat_bumper: { title: 'Pirmas bėgis', type: 'TIESIOGINĖ', comment: 'Uošvis pamiršo pavarą ir pasitikrino, kiek atlaiko tavo keliai tarp bamperio ir stalo.' },
+      d_vaza_bt: { title: 'Šuolis į šukes', type: 'TIESIOGINĖ', comment: 'Užkliuvai už kilimo, parvertei krištolinę vazą nuo 1983-iųjų ir uošvė padarė iš tavęs mozaiką.' },
+      d_pirtis_sokas: { title: 'Kontrastinis finišas', type: 'TIESIOGINĖ', comment: 'Termošokas buvo stipresnis už tavo optimizmą — griuvai veidu į žolę su amžina šypsena.' },
+      d_arbata_verda: { title: 'Karštas mandagumas', type: 'TIESIOGINĖ', comment: 'Uošvis staiga susinervino ir plikė karšta arbata pataikė tiesiai į akis — tuomet jau siena.' },
+      d_tvora_kastuvas: { title: 'Naktinis sprintas', type: 'TIESIOGINĖ', comment: 'Maišas užkliuvo, atsiskyrė per vidurį, o bėgant užkibai ant žemo spygliuoto laido.' },
+      d_kopecios: { title: 'Lūžęs laiptelis', type: 'TIESIOGINĖ', comment: 'Trečias laiptelis priminė, kad 1978-ųjų pušis turi galiojimo laiką.' },
+      d_crt_tv: { title: 'Įžeminimas', type: 'TIESIOGINĖ', comment: 'Senovinis kineskopas pasiėmė kerštą per visą kambarį.' },
+      d_politika: { title: 'Šakučių mūšis', type: 'TIESIOGINĖ', comment: 'Per 4 sekundes tapai valstybės priešu ir su tavimi diskutuoti ėmėsi kočėlas.' },
+      d_stiklainiai_laiptai: { title: 'Konservuota karma', type: 'TIESIOGINĖ', comment: 'Uošvė pagavo tave su maišu ir paleido burokėlių stiklainį tiesiai į pakaušį.' },
+      d_griovys_finisas: { title: 'Paskutinis metras', type: 'TIESIOGINĖ', comment: 'Taip skubėjai namo, kad mašina nusileido tiesiai į griovį šalia uošvio šulinio.' },
+      d_zmona_finisas: { title: 'Išdaviko pabaiga', type: 'TIESIOGINĖ', comment: 'Žmona ir uošvė pavijo tave už 300 metrų. Mašinos rakteliai nebebuvo reikalingi.' }
+    };
+
+    const TOTAL_DEATHS = Object.keys(DEATHS).length;
+
+    /* ============================================================
+       4. PROCEDŪRINIS INLINE SVG GENERATORIUS (1–25 + specialūs)
+       ============================================================ */
+    function renderSpecialSVG(type) {
+      if (type === 'menu') {
+        return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#181b20"/>
+          <rect x="20" y="16" width="110" height="164" fill="#2b3139" stroke="#000" stroke-width="3"/>
+          <rect x="194" y="28" width="108" height="152" fill="#242930" stroke="#000" stroke-width="3"/>
+          <g fill="#121417" stroke="#000" stroke-width="1.5">
+            <rect x="34" y="30" width="18" height="22"/><rect x="66" y="30" width="18" height="22" fill="#e6b800"/>
+            <rect x="98" y="30" width="18" height="22"/><rect x="34" y="66" width="18" height="22"/>
+            <rect x="66" y="66" width="18" height="22"/><rect x="98" y="66" width="18" height="22"/>
+            <rect x="210" y="46" width="20" height="24" fill="#d63031"/><rect x="246" y="46" width="20" height="24"/>
+          </g>
+          <g transform="translate(122,48)">
+            <ellipse cx="38" cy="120" rx="34" ry="6" fill="#000" opacity="0.5"/>
+            <circle cx="38" cy="26" r="15" fill="#d0d6dc" stroke="#000" stroke-width="3"/>
+            <path d="M21 22 Q38 4 55 22 Z" fill="#121417" stroke="#000" stroke-width="2.5"/>
+            <rect x="42" y="18" width="22" height="6" rx="2" fill="#121417" stroke="#000" stroke-width="2"/>
+            <path d="M14 46 Q38 38 62 46 L68 106 L8 106 Z" fill="#20262e" stroke="#000" stroke-width="3"/>
+            <line x1="18" y1="48" x2="14" y2="104" stroke="#e6b800" stroke-width="2.2"/>
+            <line x1="23" y1="48" x2="19" y2="104" stroke="#e6b800" stroke-width="2.2"/>
+            <line x1="58" y1="48" x2="62" y2="104" stroke="#e6b800" stroke-width="2.2"/>
+          </g>
+          <rect x="12" y="148" width="102" height="20" fill="#e6b800" stroke="#000" stroke-width="2"/>
+          <text x="19" y="162" font-family="monospace" font-weight="900" font-size="10" fill="#000">1 DIENA • SODYBA</text>
+        </svg>`;
+      }
+      if (type === 'chain_death') {
+        return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#261b0e"/>
+          <circle cx="160" cy="90" r="68" fill="#e6b800" opacity="0.18"/>
+          <!-- Falling dominoes -->
+          <rect x="44" y="64" width="26" height="68" rx="3" fill="#e6b800" stroke="#000" stroke-width="3" transform="rotate(-14 57 98)"/>
+          <rect x="92" y="72" width="26" height="68" rx="3" fill="#e6b800" stroke="#000" stroke-width="3" transform="rotate(18 105 106)"/>
+          <rect x="140" y="84" width="26" height="68" rx="3" fill="#d63031" stroke="#000" stroke-width="3" transform="rotate(42 153 118)"/>
+          <rect x="196" y="106" width="68" height="26" rx="3" fill="#d63031" stroke="#000" stroke-width="3"/>
+          <!-- Skull stamp -->
+          <circle cx="242" cy="56" r="24" fill="#e6ebf0" stroke="#000" stroke-width="3"/>
+          <circle cx="234" cy="54" r="5" fill="#000"/><circle cx="250" cy="54" r="5" fill="#000"/>
+          <rect x="233" y="72" width="18" height="10" fill="#e6ebf0" stroke="#000" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (type === 'death' || type === 'stat_death') {
+        return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#221213"/>
+          <circle cx="160" cy="90" r="66" fill="#d63031" opacity="0.22"/>
+          <!-- Cast-iron skillet -->
+          <ellipse cx="138" cy="96" rx="46" ry="38" fill="#25292e" stroke="#000" stroke-width="3.5"/>
+          <rect x="180" y="88" width="76" height="16" rx="5" fill="#25292e" stroke="#000" stroke-width="3"/>
+          <path d="M122 86 L154 106 M154 86 L122 106" stroke="#e6b800" stroke-width="5" stroke-linecap="round"/>
+          <rect x="14" y="138" width="88" height="24" fill="#d63031" stroke="#000" stroke-width="2.5" transform="rotate(-6 14 138)"/>
+          <text x="26" y="155" font-family="Impact,sans-serif" font-size="13" fill="#fff" transform="rotate(-6 14 138)">BAIGTA</text>
+        </svg>`;
+      }
+      // Victory
+      return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="180" fill="#131e1d"/>
+        <circle cx="250" cy="68" r="36" fill="#00a896" opacity="0.25"/>
+        <rect x="0" y="128" width="320" height="52" fill="#1c2126" stroke="#000" stroke-width="3"/>
+        <line x1="0" y1="154" x2="320" y2="154" stroke="#e6b800" stroke-width="3" stroke-dasharray="24 14"/>
+        <!-- Crooked gate behind -->
+        <rect x="20" y="54" width="12" height="74" fill="#363d47" stroke="#000" stroke-width="2.5"/>
+        <rect x="74" y="60" width="12" height="68" fill="#363d47" stroke="#000" stroke-width="2.5" transform="rotate(8 80 94)"/>
+        <!-- Escaping car with glowing taillights -->
+        <g transform="translate(132,76)">
+          <rect x="16" y="6" width="96" height="30" rx="8" fill="#2c3e50" stroke="#000" stroke-width="3"/>
+          <rect x="0" y="28" width="128" height="32" rx="6" fill="#34495e" stroke="#000" stroke-width="3"/>
+          <rect x="6" y="34" width="16" height="10" rx="2" fill="#d63031" stroke="#000" stroke-width="2"/>
+          <rect x="106" y="34" width="16" height="10" rx="2" fill="#d63031" stroke="#000" stroke-width="2"/>
+          <circle cx="24" cy="60" r="11" fill="#121417" stroke="#000" stroke-width="3"/>
+          <circle cx="104" cy="60" r="11" fill="#121417" stroke="#000" stroke-width="3"/>
+        </g>
+        <text x="160" y="34" text-anchor="middle" font-family="Impact,sans-serif" font-size="18" fill="#00a896" stroke="#000" stroke-width="0.6">LAISVĖ</text>
+      </svg>`;
+    }
+
+    function renderSceneSVG(sceneId) {
+      const themes = {
+        1: ['#2a2620', '#4a3d2d', 'VARTAI', '<rect x="52" y="42" width="16" height="94" fill="#525a64" stroke="#000" stroke-width="3"/><rect x="240" y="46" width="16" height="90" fill="#525a64" stroke="#000" stroke-width="3" transform="rotate(9 248 92)"/><rect x="108" y="90" width="92" height="34" rx="6" fill="#38495c" stroke="#000" stroke-width="3"/>'],
+        2: ['#1c2128', '#2a303a', 'ŽINUTĖ', '<rect x="118" y="24" width="84" height="132" rx="10" fill="#121417" stroke="#e6b800" stroke-width="3"/><rect x="128" y="40" width="64" height="84" fill="#253445" stroke="#000" stroke-width="2"/><rect x="134" y="56" width="52" height="22" rx="4" fill="#00a896" stroke="#000" stroke-width="2"/>'],
+        3: ['#2c1c1e', '#4d3a2c', 'KILIMAS', '<rect x="30" y="100" width="260" height="58" fill="#7a2122" stroke="#000" stroke-width="3"/><rect x="46" y="110" width="228" height="38" fill="none" stroke="#e6b800" stroke-width="2"/><path d="M120 96 Q140 76 164 92 L164 104 L120 104 Z" fill="#8c7a6b" stroke="#000" stroke-width="2.5"/><path d="M174 102 Q194 82 218 98 L218 110 L174 110 Z" fill="#8c7a6b" stroke="#000" stroke-width="2.5"/>'],
+        4: ['#24221f', '#4e3c28', 'MIŠRAINĖ', '<path d="M88 92 L232 92 Q216 146 160 146 Q104 146 88 92 Z" fill="#e6ebf0" stroke="#000" stroke-width="3"/><ellipse cx="160" cy="92" rx="72" ry="15" fill="#c7bf9e" stroke="#000" stroke-width="2.5"/><circle cx="136" cy="90" r="5" fill="#5b7a44"/><circle cx="176" cy="87" r="5" fill="#d4721e"/><path d="M144 70 Q136 52 146 40" fill="none" stroke="#85a654" stroke-width="3.5"/>'],
+        5: ['#241e1a', '#3d332a', 'PRINCESĖ', '<rect x="92" y="96" width="94" height="30" rx="14" fill="#5c3820" stroke="#000" stroke-width="3"/><circle cx="192" cy="94" r="16" fill="#5c3820" stroke="#000" stroke-width="3"/><polygon points="204,92 232,88 204,104" fill="#5c3820" stroke="#000" stroke-width="2.5"/><circle cx="196" cy="90" r="3" fill="#fff"/>'],
+        6: ['#1f2421', '#384038', 'VAISTAI', '<rect x="116" y="48" width="88" height="100" rx="10" fill="#a8b8a4" opacity="0.7" stroke="#000" stroke-width="3"/><rect x="128" y="34" width="64" height="18" fill="#e6b800" stroke="#000" stroke-width="3"/><text x="160" y="106" text-anchor="middle" font-family="Impact" font-size="22" fill="#000">60°</text>'],
+        7: ['#231e1b', '#42362d', 'ALBUMAS', '<rect x="74" y="42" width="172" height="102" rx="4" fill="#5e2a2a" stroke="#000" stroke-width="3"/><line x1="160" y1="42" x2="160" y2="144" stroke="#000" stroke-width="3"/><rect x="90" y="58" width="54" height="68" fill="#cfd6dc" stroke="#000" stroke-width="2"/><rect x="176" y="58" width="54" height="68" fill="#cfd6dc" stroke="#000" stroke-width="2"/>'],
+        8: ['#2b1b18', '#4a261e', '+32 °C', '<g stroke="#000" stroke-width="2.5" fill="#9ea6ad"><rect x="70" y="54" width="22" height="82" rx="4"/><rect x="102" y="54" width="22" height="82" rx="4"/><rect x="134" y="54" width="22" height="82" rx="4"/><rect x="166" y="54" width="22" height="82" rx="4"/><rect x="198" y="54" width="22" height="82" rx="4"/><rect x="230" y="54" width="22" height="82" rx="4"/></g>'],
+        9: ['#181c20', '#2b323b', 'GARAŽAS', '<rect x="44" y="70" width="150" height="58" rx="8" fill="#2c3e50" stroke="#000" stroke-width="3"/><circle cx="78" cy="128" r="14" fill="#121417" stroke="#000" stroke-width="3"/><circle cx="164" cy="128" r="14" fill="#121417" stroke="#000" stroke-width="3"/><path d="M226 52 L274 100" stroke="#cfd6dc" stroke-width="10" stroke-linecap="round"/><circle cx="222" cy="48" r="14" fill="#cfd6dc" stroke="#000" stroke-width="3"/>'],
+        10: ['#121417', '#252930', '220V', '<rect x="98" y="28" width="124" height="124" rx="4" fill="#3a424c" stroke="#000" stroke-width="3.5"/><polygon points="168,46 138,94 162,94 148,134 188,80 162,80" fill="#e6b800" stroke="#000" stroke-width="2.5"/>'],
+        11: ['#1f2329', '#38404a', 'EKRANAS', '<rect x="116" y="32" width="88" height="118" rx="10" fill="#121417" stroke="#000" stroke-width="3"/><rect x="126" y="46" width="68" height="88" fill="#3b5998" stroke="#000" stroke-width="2"/><circle cx="160" cy="84" r="16" fill="#e6b800" stroke="#000" stroke-width="2"/>'],
+        12: ['#161816', '#282c26', 'RŪSYS', '<line x1="30" y1="86" x2="290" y2="86" stroke="#000" stroke-width="5"/><rect x="78" y="38" width="44" height="48" rx="6" fill="#4f633e" stroke="#000" stroke-width="2.5"/><rect x="192" y="96" width="48" height="54" rx="6" fill="#6b7a3d" stroke="#000" stroke-width="2.5"/><circle cx="216" cy="78" r="8" fill="#00a896" opacity="0.7"/>'],
+        13: ['#212529', '#3c3128', 'BŪDELĖ', '<rect x="108" y="28" width="104" height="126" fill="#594330" stroke="#000" stroke-width="3.5"/><polygon points="96,30 160,8 224,30" fill="#382c21" stroke="#000" stroke-width="3"/><path d="M148 64 A12 12 0 1 1 172 64 A9 9 0 1 0 148 64 Z" fill="#121417"/>'],
+        14: ['#242220', '#484038', 'PUODAS', '<rect x="86" y="62" width="148" height="84" rx="10" fill="#8b949e" stroke="#000" stroke-width="3.5"/><rect x="72" y="54" width="176" height="16" rx="5" fill="#6a737d" stroke="#000" stroke-width="3"/><ellipse cx="136" cy="88" rx="18" ry="12" fill="#e6ebf0" stroke="#000" stroke-width="2"/><ellipse cx="182" cy="92" rx="18" ry="12" fill="#e6ebf0" stroke="#000" stroke-width="2"/>'],
+        15: ['#26201a', '#42352a', 'BULGARKĖ', '<rect x="76" y="76" width="108" height="32" rx="8" fill="#e6b800" stroke="#000" stroke-width="3"/><circle cx="204" cy="92" r="32" fill="#707882" stroke="#000" stroke-width="3.5"/><circle cx="204" cy="92" r="9" fill="#121417"/>'],
+        16: ['#2b1918', '#422624', 'KATILAS', '<rect x="94" y="34" width="132" height="118" rx="8" fill="#464d56" stroke="#000" stroke-width="3.5"/><circle cx="160" cy="76" r="28" fill="#e6ebf0" stroke="#000" stroke-width="3"/><line x1="160" y1="76" x2="180" y2="62" stroke="#d63031" stroke-width="4" stroke-linecap="round"/>'],
+        17: ['#151a1e', '#263038', 'PASSAT', '<rect x="64" y="54" width="192" height="78" rx="10" fill="#2c3e50" stroke="#000" stroke-width="3.5"/><rect x="82" y="88" width="40" height="18" rx="3" fill="#e6b800" stroke="#000" stroke-width="2.5"/><rect x="198" y="88" width="40" height="18" rx="3" fill="#e6b800" stroke="#000" stroke-width="2.5"/>'],
+        18: ['#1c1e26', '#2c3242', 'PŪGA', '<rect x="82" y="56" width="156" height="76" rx="14" fill="#1e242b" stroke="#000" stroke-width="3.5"/><circle cx="122" cy="94" r="22" fill="#363d47" stroke="#e6b800" stroke-width="3"/><circle cx="198" cy="94" r="22" fill="#363d47" stroke="#e6b800" stroke-width="3"/>'],
+        19: ['#2d1b14', '#4d2b1c', '+110 °C', '<path d="M90 120 Q120 40 160 110 Q200 30 230 120 Z" fill="#d63031" stroke="#000" stroke-width="3"/><path d="M116 124 Q146 68 176 116 Q196 66 212 124 Z" fill="#e6b800" stroke="#000" stroke-width="2"/>'],
+        20: ['#212321', '#383d38', 'ARBATA', '<rect x="86" y="70" width="84" height="68" rx="8" fill="#e6ebf0" stroke="#000" stroke-width="3"/><path d="M170 84 Q196 84 196 102 Q196 120 170 120" fill="none" stroke="#e6ebf0" stroke-width="8"/><rect x="208" y="78" width="48" height="60" rx="6" fill="#7a4c28" stroke="#000" stroke-width="3"/>'],
+        21: ['#111417', '#1d2429', 'MALKINĖ', '<circle cx="136" cy="78" r="8" fill="#00a896"/><circle cx="182" cy="78" r="8" fill="#00a896"/><path d="M92 146 L112 96 L208 96 L228 146 Z" fill="#2c323a" stroke="#000" stroke-width="3"/>'],
+        22: ['#181d21', '#2b3238', 'ANTENA', '<line x1="160" y1="30" x2="160" y2="148" stroke="#e6ebf0" stroke-width="5"/><line x1="100" y1="56" x2="220" y2="56" stroke="#e6ebf0" stroke-width="4"/><line x1="118" y1="84" x2="202" y2="84" stroke="#e6ebf0" stroke-width="4"/>'],
+        23: ['#261b1b', '#402c2c', 'POLITIKA', '<line x1="118" y1="38" x2="118" y2="144" stroke="#cfd6dc" stroke-width="6"/><line x1="202" y1="38" x2="202" y2="144" stroke="#cfd6dc" stroke-width="6"/><path d="M104 38 L104 72 M118 38 L118 72 M132 38 L132 72" stroke="#cfd6dc" stroke-width="4"/>'],
+        24: ['#212320', '#3d3f38', '14 KG', '<rect x="74" y="64" width="52" height="72" rx="8" fill="#8c322b" stroke="#000" stroke-width="3"/><rect x="134" y="52" width="52" height="84" rx="8" fill="#d4881e" stroke="#000" stroke-width="3"/><rect x="194" y="68" width="52" height="68" rx="8" fill="#5e7a48" stroke="#000" stroke-width="3"/>'],
+        25: ['#12161a', '#242c33', 'FINIŠAS', '<rect x="0" y="122" width="320" height="58" fill="#181c20" stroke="#000" stroke-width="3"/><circle cx="106" cy="96" r="14" fill="#d63031"/><circle cx="214" cy="96" r="14" fill="#d63031"/><rect x="86" y="62" width="148" height="60" rx="10" fill="#2c3e50" stroke="#000" stroke-width="3.5"/>']
+      };
+      const t = themes[sceneId] || themes[1];
+      return `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+        <rect width="320" height="180" fill="${t[0]}"/>
+        <rect x="0" y="126" width="320" height="54" fill="${t[1]}" stroke="#000" stroke-width="2.5"/>
+        ${t[3]}
+        <rect x="228" y="148" width="80" height="20" fill="#121417" stroke="#e6b800" stroke-width="1.8"/>
+        <text x="268" y="162" text-anchor="middle" font-family="monospace" font-weight="900" font-size="9" fill="#e6b800">${t[2]}</text>
+      </svg>`;
+    }
+
+    /* ============================================================
+       5. VISOS 25 SCENOS (paslėpti šansai ir 8 flag'ai!)
+       ============================================================ */
+    const SCENES = [
+      {
+        id: 1, stamp: '01 • KIEMO VARTAI',
+        text: 'Mašina darda per sodybos duobes. Kreivi vartai vos atsidaro, o uošvis su šluota jau mojuoja iš purvo vidurio, lyg priimtų karinį paradą.',
+        choices: [
+          { label: 'Pastatyti ant kaimyno šviežiai suartos vejos', effects: { itarumas: 12, kantrybe: 5 }, result: 'Mašina liko švari, o kaimynas jau griebėsi kastuvo per tvorą.' },
+          { label: 'Prasmukti pro kreivą betono stulpą', chance: 0.65, onSuccess: { effects: { kantrybe: 5, itarumas: -5 }, result: 'Milimetro tikslumu! Uošvis net linktelėjo.' }, onFail: 'd_stulpas' },
+          { label: 'Palikti mašiną ant kelio ir eiti pėsčiomis', effects: { gyvybe: -4, kantrybe: -4, itarumas: 6 }, result: 'Nusipurvinai kelnes, bet bent jau ratai liko vietoj.' }
+        ]
+      },
+      {
+        id: 2, stamp: '02 • PASKUTINĖ ŽINUTĖ',
+        text: 'Prieš pat paspaudžiant skambutį supypsi telefonas. Draugas rašo: „Gelbėk, bėgam į garažą gert alaus, kol neuždarė!“ Durys jau pradeda gurgždėti.',
+        choices: [
+          { label: 'Greitai įkišti telefoną į kišenę neužrakinus', setFlag: 'slaptas_skambutis', effects: { itarumas: 4 }, result: 'Lyg ir niekas nepastebėjo. Ekranas kišenėje dar kurį laiką švietė.' },
+          { label: 'Įjungti lėktuvo režimą ir apsimesti be ryšio', effects: { kantrybe: 6, itarumas: 8 }, result: 'Ramu, bet uošvė iškart įtartinai nužvelgė tavo tylų telefoną.' },
+          { label: 'Atrašyti balsu: „pas raganą atvažiavau“', chance: 0.35, onSuccess: { effects: { kantrybe: 10 }, result: 'Durų tarpas buvo uždaras — išnešei sveiką kailį.' }, onFail: 'd_ragana' }
+        ]
+      },
+      {
+        id: 3, stamp: '03 • ŠVENTINIS KILIMAS',
+        text: 'Prieškambaryje guli milžiniškas bordo kilimas. Uošvė paduoda legendines svečių šlepetes — 39 dydžio, nors tavo kojos 44-os.',
+        choices: [
+          { label: 'Sugrūsti kojas į mažas šlepetes per skausmą', effects: { gyvybe: -4, kantrybe: -5 }, result: 'Pirštai susirietė į klaustukus, bet širdis uošvei atlyžo.' },
+          { label: 'Prasmukti su purvinais batais kilimo pakraščiu', setFlag: 'neisvalyti_batai', effects: { itarumas: 6, kantrybe: 4 }, result: 'Liko vos pora molio lašelių ant grindų. Gal neišlys.' },
+          { label: 'Atsisakyti ir eiti basam ant ledinių plytelių', chance: 0.65, onSuccess: { effects: { gyvybe: -3, itarumas: -5 }, result: 'Kojos užšalo, bet kilimas liko šventas.' }, onFail: 'd_plyteles' }
+        ]
+      },
+      {
+        id: 4, stamp: '04 • 2024-ŲJŲ VELYKŲ MIŠRAINĖ',
+        text: 'Virtuvėje ant stalo nutupia dubuo pilkšvos spalvos mišrainės. „Valgyk, ženteli, čia su naminiu majonezu — dar visai gera!“',
+        choices: [
+          { label: 'Suvalgyti viską ir pagirti su šypsena', setFlag: 'sugedusi_misraine', effects: { gyvybe: -8, itarumas: -12, kantrybe: -4 }, result: 'Skrandis sugrojo žemą bosą, bet uošvė švytėjo kaip Kalėdų eglutė.' },
+          { label: 'Sakyti, kad turi mirtiną alergiją majonezui', chance: 0.40, onSuccess: { effects: { kantrybe: 8, itarumas: 10 }, result: 'Uošvė sumurmėjo „silpnas jaunimas“, bet dubenį patraukė.' }, onFail: 'd_kocelas' },
+          { label: 'Slapčia nustumti dalį po stalu, kai ji nusisuka', chance: 0.60, onSuccess: { effects: { kantrybe: 4, itarumas: 2 }, result: 'Operacija pavyko — net šaukštas nesuskambėjo.' }, onFail: 'd_misraine_busted' }
+        ]
+      },
+      {
+        id: 5, stamp: '05 • SARGINIS ŽVĖRIS „PRINCESĖ“',
+        text: 'Po stalu tūno riebus taksas supuvusiu charakteriu. Jis žiūri tiesiai į tavo kulkšnį ir tyliai urzgia, kol uošvė neša sriubą.',
+        choices: [
+          { label: 'Atiduoti jam vienintelį gerą kumpio gabalą', effects: { kantrybe: -6, itarumas: -6 }, result: 'Žvėris patenkintas atsirūgo ir nusigręžė.' },
+          { label: 'Lengvai stumtelėti koja po stalu, kad atstotų', setFlag: 'uzgauliojai_suni', effects: { kantrybe: 6 }, result: 'Šuo nulėkė, bet atsisuko tokiu žvilgsniu, lyg užsirašytų tavo automobilio numerius.' },
+          { label: 'Įsistebeilyti į jo akis, kad parodytum, kas bosas', chance: 0.55, onSuccess: { effects: { kantrybe: 8 }, result: 'Šuo sumirkčiojo pirmas. Maža pergalė!' }, onFail: 'd_suo_kulkna' }
+        ]
+      },
+      {
+        id: 6, stamp: '06 • UOŠVIO „VAISTAI“',
+        text: 'Kol uošvė užsiėmusi virykle, uošvis ištraukia drumstą litrinį stiklainį be etiketės: „Šviežias, šešiasdešimt laipsnių. Prieš maistą — būtina.“',
+        choices: [
+          { label: 'Išlenkti vienu mauku be užkandos', setFlag: 'isgertas_samagonas', effects: { gyvybe: -6, kantrybe: 14, itarumas: -10 }, result: 'Akys pasidarė drėgnos, bet uošvio akyse iškart tapai „savu žmogumi“.' },
+          { label: 'Slapčia supilti į fikusą už užuolaidos', chance: 0.55, onSuccess: { effects: { kantrybe: 4, itarumas: 4 }, result: 'Fikusas kiek pagelto, bet bent jau tu matai ryškiai.' }, onFail: 'd_fikusas' },
+          { label: 'Atsisakyti ir pasakyti „aš prie vairo“', effects: { itarumas: 12, kantrybe: -4 }, result: 'Uošvis nusivylė lyg būtum išdavęs vėliavą, bet tau liko blaivi galva.' }
+        ]
+      },
+      {
+        id: 7, stamp: '07 • ŠEIMOS FOTOALBUMAS',
+        text: 'Įstrigai ant išsigulėjusios sofos tarp dviejų pagalvių. Uošvė atverčia 1998-ųjų albumą ir smalsiai klausia: „O kodėl šitoje nuotraukoje žmona atrodo kaip tavo bendradarbė?“',
+        choices: [
+          { label: 'Pulti girti senas šukuosenas ir šypsotis', effects: { kantrybe: -6, itarumas: -8, gyvybe: 4 }, result: 'Atsikvėpei. Puslapį pagaliau užvertė.' },
+          { label: 'Užsikosėti ir tylėti spoksant į lubas', effects: { itarumas: 10, kantrybe: -2 }, result: 'Tyla buvo tokia tiršta, kad ją galima buvo tepti ant duonos.' },
+          { label: 'Pajuokauti apie 90-ųjų šukuoseną', chance: 0.55, onSuccess: { effects: { kantrybe: 10, itarumas: -4 }, result: 'Net uošvis sukikeno į ūsų kampą.' }, onFail: 'd_albumas' }
+        ]
+      },
+      {
+        id: 8, stamp: '08 • TROPINĖ SAUNA KAMBARYJE',
+        text: 'Ketaus radiatoriai kaista taip, kad sienos pradeda sklisti asfalto kvapu. Kambaryje +32 °C. Uošvė dingsta virtuvėje pusei minutės.',
+        choices: [
+          { label: 'Užsukti surūdijusį katilo ventilį', setFlag: 'sugadintas_katilas', effects: { gyvybe: 6, kantrybe: 8 }, result: 'Vamzdis tyliai suburbuliavo ir pasidarė maloniai vėsiau.' },
+          { label: 'Slapčia praverti medinį langą porai centimetrų', chance: 0.65, onSuccess: { effects: { gyvybe: 8, kantrybe: 6 }, result: 'Tyras šaltas oras! Jautiesi lyg atgimęs.' }, onFail: 'd_langas' },
+          { label: 'Tyliai prakaituoti ir atsigaivinti šiltu vandeniu', effects: { gyvybe: -6, kantrybe: -6 }, result: 'Siela išgaravo per nugarą, bet katilo nelietei.' }
+        ]
+      },
+      {
+        id: 9, stamp: '09 • EKSPEDICIJA Į GARAŽĄ',
+        text: 'Uošvis taria: „Parodysiu, kokius raktus radau“. Viduje smirda dyzeliu ir 40 metų kauptu metalu. Virš atidaryto „Passat B5“ kapoto kaba šviesi žarna ir sena veržlė.',
+        choices: [
+          { label: 'Rankas laikyti už nugaros ir tik linksėti', effects: { kantrybe: -4, itarumas: -6 }, result: 'Geriausia strategija muziejuje — nieko neliesti.' },
+          { label: 'Pasiūlyti „greitai priveržti“ laisvą varžtą', setFlag: 'pamestas_raktas_garaze', effects: { itarumas: 4, kantrybe: 4 }, result: 'Veržliaraktis paslydo ir kažkur giliai cinktelėjo variklio skyriuje. Uošvis nematė.' },
+          { label: 'Pasišviesti degikliu tiesiai prie kuro bako', chance: 0.15, onSuccess: { effects: { kantrybe: 10 }, result: 'Stebuklas! Garai nesusprogo — net pats uošvis sustingo.' }, onFail: 'd_gara_ugnis' }
+        ]
+      },
+      {
+        id: 10, stamp: '10 • ELEKTROS SKYDINĖ',
+        text: 'Šviesos staiga mirksi ir užgęsta! Uošvė šaukia iš tamsos: „Tu gi kompiuteriuose dirbi, sutvarkyk saugiklius!“ Viduje matosi pliki aliuminio laidai ir izoliuotas atsuktuvas.',
+        choices: [
+          { label: 'Įstatyti varinę monetą kaip seneliai mokė', chance: 0.50, onSuccess: { effects: { itarumas: -10, kantrybe: 6 }, result: 'Lemputė užsidegė! Uošvė vadina tave genijumi.' }, onFail: 'd_220v' },
+          { label: 'Pirmiausia išjungti pagrindinį kirtiklį tamsoje', effects: { kantrybe: -4, itarumas: -4, gyvybe: 4 }, result: 'Protingai ir nuobodžiai. Šviesa sugrįžo paspaudus mygtuką.' },
+          { label: 'Pasakyti „čia reikia kviesti elektriką“', effects: { itarumas: 12, kantrybe: -4 }, result: 'Uošvė jau žiūri į tave taip, lyg būtum be rankų.' }
+        ]
+      },
+      {
+        id: 11, stamp: '11 • ATRAKINTAS TELEFONAS',
+        text: 'Šviesa grįžo, bet uošvė tiesia ranką: „Parodyk tą Facebooko receptą telefone!“ Tavo telefonas guli ant stalo atrakinęs ekraną.',
+        choices: [
+          { label: 'Ramiai paduoti telefoną su šypsena', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_tel' }, effects: { itarumas: -6, kantrybe: -6 }, result: 'Nieko kompromituojančio nerado, tik piktinosi, kad per šviesus ekranas.' },
+          { label: 'Griebti telefoną šaukiant „čia virusas!“', effects: { itarumas: 12, kantrybe: -2 }, result: 'Uošvė mirktelėjo lyg FTB agentė, bet telefonas liko pas tave.' },
+          { label: 'Pabandyti užrakinti ekraną po stalu nematomai', chance: 0.65, onSuccess: { effects: { kantrybe: 6, itarumas: -4 }, result: 'Pavyko! „Oi, netyčia išsijungė“, sumurmi.' }, onFail: 'd_tel_stalas' }
+        ]
+      },
+      {
+        id: 12, stamp: '12 • RŪSIO DOVANĖLĖ',
+        text: 'Uošvė siunčia į tamsų rūsį parnešti „gerų agurkų“. Po silpna 40 W lempute ant lentynų stovi du vienodi dulkėti stiklainiai be užrašų.',
+        choices: [
+          { label: 'Paimti tamsų stiklainį nuo viršutinės lentynos', setFlag: 'paimtas_stiklainis', effects: { itarumas: -6 }, result: 'Keistai sunkus ir be kvapo. Padėjai virtuvėje šalia arbatos.' },
+          { label: 'Paimti žaliai burbuliuojantį stiklainį iš apačios', chance: 0.45, onSuccess: { effects: { kantrybe: 6 }, result: 'Atnešei tikrus 2021-ųjų raugintus. Sėkmė!' }, onFail: 'd_stiklainis_boom' },
+          { label: 'Pašviesti telefono žibintuvėliu ir atidžiai išsirinkti', effects: { kantrybe: -4, itarumas: -4 }, result: 'Suradai normalius agurkus. Kartais akys padeda.' }
+        ]
+      },
+      {
+        id: 13, stamp: '13 • GAMTA ŠAUKIA',
+        text: 'Vidaus tualetą užėmė uošvis su 1995 m. laikraščiu ir akivaizdžiai neketina išeiti. Lauke švilpia vėjas, o medinė būdelė girgžda kaip siaubo filme.',
+        choices: [
+          { label: 'Bėgti į lauko medinę būdelę', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_tulikas' }, effects: { gyvybe: -4, kantrybe: 6 }, result: 'Buvo šalta, bet bent jau spėjai be nuostolių.' },
+          { label: 'Heroiškai kentėti koridoriuje sukandus dantis', effects: { gyvybe: -6, kantrybe: -8 }, result: 'Akyse sublizgėjo ašaros, bet durys pagaliau atsidarė.' },
+          { label: 'Stipriai pabelsti ir liepti uošviui paskubėti', chance: 0.55, onSuccess: { effects: { kantrybe: 8, itarumas: 4 }, result: 'Uošvis burbėdamas išėjo su laikraščiu po pažastimi.' }, onFail: 'd_tulikas_durys' }
+        ]
+      },
+      {
+        id: 14, stamp: '14 • CEPELINŲ PARADAS',
+        text: 'Uošvė neša 10 litrų verdantį puodą su didžiausiais cepelinais per šviežiai išplautą linoleumą. „Ženteli, greit padėk prilaikyt!“',
+        choices: [
+          { label: 'Šokti į priekį paimti puodo rankenų', chainCheck: { flag: 'neisvalyti_batai', deathId: 'c_batai_cepelinai' }, effects: { gyvybe: -4, itarumas: -10 }, result: 'Puodas ant stalo! Pavyko išlaikyti net lašo neišpylus.' },
+          { label: 'Atsargiai prislinkti palei sieną laikantis šaldytuvo', effects: { itarumas: 6, gyvybe: 4 }, result: 'Uošvė pastatė pati, kiek piktai murmdama, bet kojos sausos.' },
+          { label: 'Sušukti „STOP, SLIDU!“ ir pulti valyti skuduru', chance: 0.60, onSuccess: { effects: { kantrybe: 4, itarumas: -6 }, result: 'Krizei užkirstas kelias — uošvė net padėkojo.' }, onFail: 'd_cepelinai_skrydis' }
+        ]
+      },
+      {
+        id: 15, stamp: '15 • MALKOS IR „BULGARKĖ“',
+        text: 'Uošvis kiša tau seną kampinį šlifuoklį be apsaugos: „Greit nupjauk lentas šitom šakom!“ Šalia mėtosi atšipęs kirvis.',
+        choices: [
+          { label: 'Griebti „bulgarkę“ ir rodyti drąsą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_bulgarke' }, chance: 0.60, onSuccess: { effects: { itarumas: -10, kantrybe: 6 }, result: 'Lentelės supjautos! Tik akys kiek pilnos pjuvenų.' }, onFail: 'd_bulgarke_diskas' },
+          { label: 'Lėtai kapoti atšipusiu kirviu dviem rankomis', effects: { gyvybe: -6, kantrybe: -6 }, result: 'Rankos dreba, bet visi pirštai skaičiuojasi.' },
+          { label: 'Suvaidinti staigų nugaros radikulitą', effects: { itarumas: 12, gyvybe: 6 }, result: 'Uošvis tik mostelėjo ranka, bet bent jau likai ant sofos.' }
+        ]
+      },
+      {
+        id: 16, stamp: '16 • ŠNYPŠTIMAS KATILINĖJE',
+        text: 'Iš katilinės sklinda įtartinas šnypštimas — rodyklė dreba virš raudonos linijos. Uošvis tik numoja: „Nieko, čia vėjas dūmtraukyje.“',
+        choices: [
+          { label: 'Uždaryti sklendę ir įmesti dar porą anglies kibirų', chainCheck: { flag: 'sugadintas_katilas', deathId: 'c_katilas_boom' }, effects: { gyvybe: -6, itarumas: -6 }, result: 'Kažkas sutrinksėjo, bet dar nelaikė — liko tik garai.' },
+          { label: 'Atsargiai patikrinti apsauginį vožtuvą', chance: 0.65, onSuccess: { effects: { kantrybe: 8, gyvybe: 6 }, result: 'Garai išėjo ir spaudimas krito!' }, onFail: 'd_garai' },
+          { label: 'Ramiai išeiti į kiemą „pakvėpuoti oru“', effects: { itarumas: 8, gyvybe: 6 }, result: 'Uošvė piktai šaukia pro langą, bet čia bent jau nesprogs.' }
+        ]
+      },
+      {
+        id: 17, stamp: '17 • „UŽKURKIM SENUKĄ“',
+        text: 'Lauke temsta, garažo durys pravertos tik pusiau. Uošvis įsėda į „Passat B5“: „Palaikyk žibintuvėlį tiesiai prieš variklį, pasuksiu starterį!“',
+        choices: [
+          { label: 'Stovėti tiesiai prieš bamperį laikant šviesą', chainCheck: { flag: 'pamestas_raktas_garaze', deathId: 'c_raktas_passat' }, chance: 0.65, onSuccess: { effects: { itarumas: -8 }, result: 'Passatas užsivedė su trenksmu, bet stovi vietoje.' }, onFail: 'd_passat_bumper' },
+          { label: 'Atsistoti šone prie atidarytos durų pusės', effects: { itarumas: 8, kantrybe: 4 }, result: 'Šviečia blogiau, bet išvengėme autoįvykio.' },
+          { label: 'Prieš tai liepti atidaryti abi duris plačiai', effects: { itarumas: 10, gyvybe: 4 }, result: 'Šalta, bet bent jau nenudusi nuo dūmų.' }
+        ]
+      },
+      {
+        id: 18, stamp: '18 • BLUETOOTH KOLONĖLĖ',
+        text: 'Uošvė įjungia kinišką Bluetooth kolonėlę „Pūga“ vakaro estrados radijui. Tavo telefonas paslapčia automatiškai prisijungia!',
+        choices: [
+          { label: 'Nieko nedaryti ir melstis, kad niekas neparašytų', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_bt' }, effects: { itarumas: 4 }, result: 'Nieko negirdėjo — tik vieną tylų „plium“ tarp dainų.' },
+          { label: 'Šokti prie kolonėlės ir ištraukti laidą', chance: 0.60, onSuccess: { effects: { kantrybe: 6, itarumas: 4 }, result: 'Kūrinys nutrūko laiku!' }, onFail: 'd_vaza_bt' },
+          { label: 'Garsiai dainuoti kartu, kad užgožtum bet kokį garsą', effects: { kantrybe: -6, itarumas: -10 }, result: 'Niekas nesuprato, ką šaukei, bet uošvė net paplojo.' }
+        ]
+      },
+      {
+        id: 19, stamp: '19 • KAIMO PIRTIES PRAGARAS',
+        text: 'Uošvis įkaitino pirtį iki +110 °C ir sako: „Tikras vyras išbūna bent ketvirtį!“ Medienos lenta beveik rūksta.',
+        choices: [
+          { label: 'Šliūkštelėti pilną samtį ant akmenų ir įrodyti', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_pirtis' }, effects: { gyvybe: -10, itarumas: -10, kantrybe: 8 }, result: 'Per plauką! Bet uošvis pagaliau pradėjo tave gerbti.' },
+          { label: 'Sėdėti ant žemiausio laiptelio šalia durų', effects: { itarumas: 8, gyvybe: 4 }, result: 'Kojoms šalta, galvai normaliai.' },
+          { label: 'Išnerti tiesiai į šaltą kiemo žolę / sniegą', chance: 0.65, onSuccess: { effects: { gyvybe: 8, kantrybe: 8 }, result: 'Širdis sustojo pusei sekundės, bet jautiesi kaip žvėris!' }, onFail: 'd_pirtis_sokas' }
+        ]
+      },
+      {
+        id: 20, stamp: '20 • ARBATA SU „UOGIENE“',
+        text: 'Uošvė pila karštą žolelių arbatą ir ištraukia tą stiklainį be etiketės: „Na, paragauk šaukštelį prie arbatos!“',
+        choices: [
+          { label: 'Nuryti didelį šaukštą be klausimų', chainCheck: { flag: 'paimtas_stiklainis', deathId: 'c_stiklainis_arbata' }, effects: { gyvybe: -4, itarumas: -8 }, result: 'Buvo tik labai senas bruknių sirupas. Gyveni!' },
+          { label: '„Netyčia“ numesti puodelį ant grindų', effects: { itarumas: 12, kantrybe: -4 }, result: 'Pora sekundžių nepatogios tylos, bet uogienės gerti nereikėjo.' },
+          { label: 'Pasiūlyti pirmą šaukštelį pačiam uošviui už sveikatą', chance: 0.55, onSuccess: { effects: { itarumas: -6, kantrybe: 6 }, result: 'Uošvis susiraukė ir pasakė „gal šiandien užteks“. Išgelbėta!' }, onFail: 'd_arbata_verda' }
+        ]
+      },
+      {
+        id: 21, stamp: '21 • ŠIUKŠLĖS PRIEBLANDOJE',
+        text: 'Jau visai sutemo. Uošvė įkiša lašantį maišą: „Išnešk už daržo į konteinerį“. Prie malkinės tamsoje sužimba pora žalių akių.',
+        choices: [
+          { label: 'Eiti tiesiai pro malkinę iki konteinerio', chainCheck: { flag: 'uzgauliojai_suni', deathId: 'c_suo_ambush' }, effects: { gyvybe: 2, kantrybe: 4 }, result: 'Akys buvo tik kaimyno katė. Šiukšlės išmestos!' },
+          { label: 'Mesti maišą iš tolo ir bėgti atgal', chance: 0.60, onSuccess: { effects: { kantrybe: 8 }, result: 'Taiklus metimas! Niekas neišgirdo.' }, onFail: 'd_tvora_kastuvas' },
+          { label: 'Įsijungti žibintuvėlį ir pabarškinti dangčiu', effects: { itarumas: 6, gyvybe: 4 }, result: 'Triukšminga, bet visas kaimas išsigando pirmiau už tave.' }
+        ]
+      },
+      {
+        id: 22, stamp: '22 • PALĖPĖS ANTENA',
+        text: 'Prieš pat vakaro žinias miršta televizoriaus signalas! Uošvė su ašaromis: „Palypėk, ženteli, pasuk anteną truputį į šoną!“',
+        choices: [
+          { label: 'Lipti kreivomis medinėmis kopėčiomis tamsoje', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_kopecios' }, chance: 0.60, onSuccess: { effects: { itarumas: -12, kantrybe: 4 }, result: 'Signalas grįžo! Žinios eina kristališkai.' }, onFail: 'd_kopecios' },
+          { label: 'Stipriai trenkti delnu į televizoriaus šoną', chance: 0.60, onSuccess: { effects: { kantrybe: 10, itarumas: -6 }, result: 'Klasikinė lietuviška inžinerija veikia!' }, onFail: 'd_crt_tv' },
+          { label: 'Pasakyti „internete pažiūrėsim žinias“', effects: { itarumas: 12, kantrybe: -4 }, result: 'Uošvė pasižiūrėjo lyg būtum iš kitos planetos, bet kojos liko ant žemės.' }
+        ]
+      },
+      {
+        id: 23, stamp: '23 • POLITINIS KARAS',
+        text: 'Valgant desertą ore staiga pakimba mirtinas klausimas: „Na, ženteli, o tu pats už ką balsavai?“ Šakutės sustingo ore.',
+        choices: [
+          { label: 'Pasakyti atvirą, be cenzūros nuomonę', chance: 0.15, onSuccess: { effects: { kantrybe: 15 }, result: 'Nustebinai net pats save — abu sutiko ir nutilo!' }, onFail: 'd_politika' },
+          { label: 'Sumurmėti „aš visais vienodai nepatenkintas“', effects: { kantrybe: -4, itarumas: -8 }, result: 'Auksinė lietuviška klasika! Visi pritarė ir toliau valgė.' },
+          { label: '„Netyčia“ numesti stiklinę, kad pasikeistų tema', effects: { itarumas: 8, kantrybe: 6 }, result: 'Pabėgai nuo politikos tiesiai į valymo darbus, bet likai gyvas.' }
+        ]
+      },
+      {
+        id: 24, stamp: '24 • „DAR PASIIMK STIKLAINIŲ!“',
+        text: 'Pagaliau atsisveikinimas! Uošvė sukrauna 14 kg marinuotų moliūgų, burokėlių ir lašančių maišų: „Paimk visus iškart, nereikės vaikščiot!“',
+        choices: [
+          { label: 'Bėgti prie mašinos su visais 14 kg vienu kartu', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_laiptai' }, effects: { gyvybe: -8, kantrybe: 4 }, result: 'Nugarai skauda, bet maišai bagažinėje!' },
+          { label: 'Mandagiai nunešti per du kartus', effects: { itarumas: -6, kantrybe: -4 }, result: 'Saugiai ir oriai. Liko paskutinis metras iki laisvės.' },
+          { label: 'Bandyti pusę paslėpti už kabyklos', chance: 0.50, onSuccess: { effects: { kantrybe: 10 }, result: 'Operacija „Moliūgas“ pavyko — pusė liko sodyboje!' }, onFail: 'd_stiklainiai_laiptai' }
+        ]
+      },
+      {
+        id: 25, stamp: '25 • PABĖGIMO FINIŠAS',
+        text: 'Tu mašinoje! Langai aprasoję, lauke tamsu, kaimynai spokso pro užuolaidas, o kreivi vartai pusiau užverti. Liko paskutinis sprendimas iki išvažiavimo!',
+        choices: [
+          { label: 'Paspauti gazą atbuline tiesiai per tamsų tarpą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_griovys' }, chance: 0.55, onSuccess: { victory: true, result: 'Su cypiančiomis padangomis išlėkei į plentą — IŠGYVENAI!' }, onFail: 'd_griovys_finisas' },
+          { label: 'Lėtai nuvalyti stiklą ir išvažiuoti 5 km/h greičiu', victory: true, result: 'Lėtai, ramiai, be vieno įbrėžimo išsukai iš kiemo. Už lango — tamsa ir laisvė!' },
+          { label: 'Pabėgti pėsčiomis palikus žmoną ir mašiną', directDeath: 'd_zmona_finisas' }
+        ]
+      }
+    ];
+
+    /* ============================================================
+       6. BŪSENA IR PROGRESAS
+       ============================================================ */
+    let progress = loadProgress();
+    let runState = freshRun();
+    let pendingTransition = null;
+    let fateTimer = null;
+
+    function defaultProgress() {
+      return {
+        status: 'NEĮVEIKTA', // NEĮVEIKTA | MIRĘS | IŠGYVENTA
+        bestStep: 0,
+        deathCounts: {},
+        sound: true
+      };
+    }
+
+    function loadProgress() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY);
+        if (!raw) return defaultProgress();
+        const p = JSON.parse(raw);
+        return {
+          status: ['NEĮVEIKTA', 'MIRĘS', 'IŠGYVENTA'].includes(p.status) ? p.status : 'NEĮVEIKTA',
+          bestStep: Number.isFinite(p.bestStep) ? p.bestStep : 0,
+          deathCounts: (p.deathCounts && typeof p.deathCounts === 'object') ? p.deathCounts : {},
+          sound: typeof p.sound === 'boolean' ? p.sound : true
+        };
+      } catch {
+        return defaultProgress();
+      }
+    }
+
+    function saveProgress() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    function discoveredCount() {
+      return Object.keys(DEATHS).filter(id => (progress.deathCounts[id] || 0) > 0).length;
+    }
+
+    function freshRun() {
+      return {
+        step: 1,
+        gyvybe: 100,
+        kantrybe: 85,
+        itarumas: 10,
+        flags: {}
+      };
+    }
+
+    /* ============================================================
+       7. UI PAGALBINĖS FUNKCIJOS
+       ============================================================ */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('app-shell').scrollTop = 0;
+    }
+
+    function updateSoundButtons() {
+      const on = AudioFX.isEnabled();
+      document.querySelectorAll('.sound-toggle').forEach(btn => {
+        btn.textContent = btn.closest('#screen-menu') ? (on ? 'Garsas: ON' : 'Garsas: OFF') : (on ? '🔊' : '🔇');
+      });
+    }
+
+    function shakeAndFlash() {
+      const shell = document.getElementById('app-shell');
+      const flash = document.getElementById('flash-overlay');
+      shell.classList.remove('shake');
+      void shell.offsetWidth;
+      shell.classList.add('shake');
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 180);
+    }
+
+    function renderMenu() {
+      document.getElementById('menu-art').innerHTML = renderSpecialSVG('menu');
+      const badge = document.getElementById('menu-status-badge');
+      badge.textContent = progress.status;
+      badge.className = 'badge ' + (
+        progress.status === 'IŠGYVENTA' ? 'badge-teal' :
+        progress.status === 'MIRĘS' ? 'badge-red' : 'badge-slate'
+      );
+      document.getElementById('menu-best-step').textContent = `Geriausias žingsnis: ${progress.bestStep} / 25`;
+      document.getElementById('menu-deaths-count').textContent = `Rastos mirtys: ${discoveredCount()} / ${TOTAL_DEATHS}`;
+      document.getElementById('btn-start').textContent = progress.bestStep > 0 ? '↻ BANDYTI DAR KARTĄ' : '▶ PRADĖTI DIENĄ';
+    }
+
+    function updateHUD() {
+      const clamp = v => Math.max(0, Math.min(100, v));
+      const g = clamp(runState.gyvybe);
+      const k = clamp(runState.kantrybe);
+      const it = clamp(runState.itarumas);
+
+      document.getElementById('hud-step-label').textContent = `1 DIENA • ŽINGSNIS ${runState.step} / 25`;
+      document.getElementById('hud-step-bar').style.width = `${Math.round((runState.step / 25) * 100)}%`;
+
+      document.getElementById('val-gyvybe').textContent = g;
+      document.getElementById('val-kantrybe').textContent = k;
+      document.getElementById('val-itarumas').textContent = it;
+
+      document.getElementById('bar-gyvybe').style.width = g + '%';
+      document.getElementById('bar-kantrybe').style.width = k + '%';
+      document.getElementById('bar-itarumas').style.width = it + '%';
+
+      document.getElementById('box-gyvybe').classList.toggle('critical', g <= 25);
+      document.getElementById('box-kantrybe').classList.toggle('critical', k <= 25);
+      document.getElementById('box-itarumas').classList.toggle('critical', it >= 75);
+    }
+
+    function startRun() {
+      AudioFX.unlock();
+      AudioFX.click();
+      runState = freshRun();
+      pendingTransition = null;
+      if (progress.bestStep < 1) {
+        progress.bestStep = 1;
+        saveProgress();
+      }
+      renderScene();
+      showScreen('screen-game');
+    }
+
+    function renderScene() {
+      const scene = SCENES[runState.step - 1];
+      updateHUD();
+      document.getElementById('scene-stamp').textContent = scene.stamp;
+      document.getElementById('scene-art').innerHTML = renderSceneSVG(scene.id);
+      document.getElementById('scene-text').textContent = scene.text;
+
+      const outcomeCard = document.getElementById('outcome-card');
+      outcomeCard.style.display = 'none';
+
+      const stack = document.getElementById('choices-stack');
+      stack.style.display = 'flex';
+      stack.innerHTML = '';
+
+      scene.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${choice.label}</span>`;
+        btn.addEventListener('click', () => onChoice(choice));
+        stack.appendChild(btn);
+      });
+    }
+
+    /* ============================================================
+       8. PASIRINKIMO, LIKIMO IR GRANDININĖS MIRTIES LOGIKA
+       ============================================================ */
+    function onChoice(choice) {
+      AudioFX.unlock();
+      AudioFX.click();
+      document.querySelectorAll('#choices-stack .choice-btn').forEach(b => b.disabled = true);
+
+      if (runState.step > progress.bestStep) {
+        progress.bestStep = runState.step;
+        saveProgress();
+      }
+
+      // 1. Tiesioginė mirtis (pvz., 25 scenos pabėgimas pėsčiomis)
+      if (choice.directDeath) {
+        triggerDeath(choice.directDeath);
+        return;
+      }
+
+      // 2. Grandininė mirtis (100% nematoma iš anksto)
+      if (choice.chainCheck && runState.flags[choice.chainCheck.flag]) {
+        triggerDeath(choice.chainCheck.deathId);
+        return;
+      }
+
+      // 3. Paslėptas RNG patikrinimas (be jokių procentų!)
+      if (typeof choice.chance === 'number' && choice.chance < 1) {
+        runSuspenseRoll(choice.chance, (survived) => {
+          if (survived) {
+            const ok = choice.onSuccess || {};
+            if (ok.setFlag) runState.flags[ok.setFlag] = true;
+            showOutcome(ok.result || 'Išsisukai šįkart.', ok.effects, !!ok.victory, true);
+          } else {
+            triggerDeath(choice.onFail);
+          }
+        });
+        return;
+      }
+
+      // 4. Garantuotas sprendimas
+      if (choice.setFlag) runState.flags[choice.setFlag] = true;
+      showOutcome(choice.result || 'Judam toliau.', choice.effects, !!choice.victory, false);
+    }
+
+    function runSuspenseRoll(hiddenChance, done) {
+      const overlay = document.getElementById('fate-overlay');
+      const card = document.getElementById('fate-card');
+      const title = document.getElementById('fate-title');
+      const icon = document.getElementById('fate-icon');
+      const sub = document.getElementById('fate-sub');
+
+      title.textContent = 'LIKIMAS SPRENDŽIA…';
+      title.style.color = '#e6b800';
+      icon.textContent = '💀';
+      sub.textContent = 'Tikrinama sėkmė…';
+      card.classList.add('fate-pulse');
+      overlay.classList.add('active');
+
+      const icons = ['💀', '🎲', '👁️', '⚡', '🔪'];
+      const survived = Math.random() < hiddenChance;
+      let tick = 0;
+
+      if (fateTimer) clearInterval(fateTimer);
+      AudioFX.heartbeat();
+
+      fateTimer = setInterval(() => {
+        tick += 1;
+        icon.textContent = icons[tick % icons.length];
+        if (tick % 2 === 0) AudioFX.heartbeat();
+
+        if (tick >= 5) {
+          clearInterval(fateTimer);
+          fateTimer = null;
+          card.classList.remove('fate-pulse');
+
+          if (survived) {
+            title.textContent = 'PAVYKO!';
+            title.style.color = '#00a896';
+            icon.textContent = '✔️';
+            sub.textContent = 'Šįkart išsisukai.';
+            AudioFX.success();
+          } else {
+            title.textContent = 'NEPASISEKĖ…';
+            title.style.color = '#d63031';
+            icon.textContent = '☠️';
+            sub.textContent = 'Likimas nusprendė.';
+          }
+
+          setTimeout(() => {
+            overlay.classList.remove('active');
+            done(survived);
+          }, 520);
+        }
+      }, 220);
+    }
+
+    function applyEffects(effects) {
+      if (!effects) return [];
+      const chips = [];
+      const clamp = v => Math.max(0, Math.min(100, v));
+
+      if (typeof effects.gyvybe === 'number' && effects.gyvybe !== 0) {
+        runState.gyvybe = clamp(runState.gyvybe + effects.gyvybe);
+        chips.push({ label: `${effects.gyvybe > 0 ? '+' : ''}${effects.gyvybe} Gyvybė`, good: effects.gyvybe > 0 });
+      }
+      if (typeof effects.kantrybe === 'number' && effects.kantrybe !== 0) {
+        runState.kantrybe = clamp(runState.kantrybe + effects.kantrybe);
+        chips.push({ label: `${effects.kantrybe > 0 ? '+' : ''}${effects.kantrybe} Kantrybė`, good: effects.kantrybe > 0 });
+      }
+      if (typeof effects.itarumas === 'number' && effects.itarumas !== 0) {
+        runState.itarumas = clamp(runState.itarumas + effects.itarumas);
+        chips.push({ label: `${effects.itarumas > 0 ? '+' : ''}${effects.itarumas} Įtarumas`, good: effects.itarumas < 0 });
+      }
+      updateHUD();
+      return chips;
+    }
+
+    function checkStatDeath() {
+      if (runState.gyvybe <= 0) return 'stat_gyvybe';
+      if (runState.kantrybe <= 0) return 'stat_kantrybe';
+      if (runState.itarumas >= 100) return 'stat_itarumas';
+      return null;
+    }
+
+    function showOutcome(text, effects, isVictory, fromRoll) {
+      const chips = applyEffects(effects);
+      const sd = checkStatDeath();
+      if (sd) {
+        setTimeout(() => triggerDeath(sd), 260);
+        return;
+      }
+
+      if (!fromRoll) {
+        if (chips.some(c => !c.good)) AudioFX.click();
+        else if (chips.length) AudioFX.success();
+      }
+
+      document.getElementById('choices-stack').style.display = 'none';
+      const card = document.getElementById('outcome-card');
+      card.style.display = 'flex';
+      document.getElementById('outcome-badge').textContent = fromRoll ? 'PAVYKO!' : 'REZULTATAS';
+      document.getElementById('outcome-step').textContent = `Žingsnis ${runState.step} / 25`;
+      document.getElementById('outcome-text').textContent = text;
+
+      const chipsEl = document.getElementById('outcome-chips');
+      chipsEl.innerHTML = '';
+      chips.forEach(c => {
+        const span = document.createElement('span');
+        span.className = `chip ${c.good ? 'chip-good' : 'chip-bad'}`;
+        span.textContent = c.label;
+        chipsEl.appendChild(span);
+      });
+
+      document.getElementById('btn-next-scene').textContent = isVictory ? 'FINIŠAS →' : 'TOLYN →';
+      pendingTransition = { isVictory, text };
+    }
+
+    /* ============================================================
+       9. MIRTIES, PERGALĖS IR GĖDOS KNYGOS EKRANAI
+       ============================================================ */
+    function triggerDeath(deathId) {
+      const d = DEATHS[deathId] || DEATHS.stat_gyvybe;
+      const isChain = d.type === 'GRANDININĖ';
+      const isStat = d.type === 'BŪSENOS';
+      const prev = progress.deathCounts[deathId] || 0;
+      const isNew = prev === 0;
+
+      progress.deathCounts[deathId] = prev + 1;
+      if (runState.step > progress.bestStep) progress.bestStep = runState.step;
+      if (progress.status !== 'IŠGYVENTA') progress.status = 'MIRĘS';
+      saveProgress();
+
+      if (isChain) AudioFX.chainDeath();
+      else AudioFX.death();
+      shakeAndFlash();
+
+      const badge = document.getElementById('death-badge');
+      badge.textContent = isChain ? 'GRANDININĖ MIRTIS!' : isStat ? 'BŪSENOS KATASTROFA' : 'MIRTIS';
+      badge.className = 'badge ' + (isChain ? 'badge-amber' : 'badge-red');
+
+      document.getElementById('death-step-label').textContent = `Pasiektas žingsnis: ${runState.step} / 25`;
+      document.getElementById('death-headline').textContent = isChain ? 'GRANDININĖ MIRTIS!' : 'TU MIREI';
+      document.getElementById('death-headline').style.color = isChain ? '#e6b800' : '#d63031';
+      document.getElementById('death-art').innerHTML = renderSpecialSVG(isChain ? 'chain_death' : isStat ? 'stat_death' : 'death');
+      document.getElementById('death-new-banner').style.display = isNew ? 'inline-flex' : 'none';
+      document.getElementById('death-title').textContent = d.title;
+      document.getElementById('death-comment').textContent = d.comment;
+
+      const chainBox = document.getElementById('death-chain-box');
+      if (isChain && d.cause) {
+        chainBox.style.display = 'block';
+        chainBox.innerHTML = `<strong>Kaltas sprendimas:</strong> ${d.cause}`;
+      } else {
+        chainBox.style.display = 'none';
+      }
+
+      showScreen('screen-death');
+    }
+
+    function triggerVictory(finalText) {
+      progress.status = 'IŠGYVENTA';
+      progress.bestStep = 25;
+      saveProgress();
+      AudioFX.victory();
+
+      const flagsCarried = Object.keys(runState.flags).length;
+      document.getElementById('victory-art').innerHTML = renderSpecialSVG('victory');
+      document.getElementById('victory-final-text').textContent = finalText;
+      document.getElementById('victory-stats').innerHTML = `
+        <div class="stat-box" style="text-align:center;">
+          <div style="font-family:var(--font-mono); font-size:0.66rem; color:var(--text-muted);">GYVYBĖ</div>
+          <div style="font-family:var(--font-title); font-size:1.35rem;">${runState.gyvybe}</div>
+        </div>
+        <div class="stat-box" style="text-align:center;">
+          <div style="font-family:var(--font-mono); font-size:0.66rem; color:var(--text-muted);">KANTRYBĖ</div>
+          <div style="font-family:var(--font-title); font-size:1.35rem;">${runState.kantrybe}</div>
+        </div>
+        <div class="stat-box" style="text-align:center;">
+          <div style="font-family:var(--font-mono); font-size:0.66rem; color:var(--text-muted);">ĮTARUMAS</div>
+          <div style="font-family:var(--font-title); font-size:1.35rem;">${runState.itarumas}</div>
+        </div>
+      `;
+      document.getElementById('victory-meta').textContent = `Išgyvenai su ${flagsCarried} paslėptų sprendimų uodega • Rastos mirtys: ${discoveredCount()} / ${TOTAL_DEATHS}`;
+      showScreen('screen-victory');
+    }
+
+    function openJournal() {
+      AudioFX.unlock();
+      AudioFX.click();
+      document.getElementById('reset-confirm').classList.remove('active');
+
+      const found = discoveredCount();
+      document.getElementById('journal-summary').textContent = `Rastos mirtys: ${found} / ${TOTAL_DEATHS}`;
+      const list = document.getElementById('journal-list');
+      list.innerHTML = '';
+
+      Object.entries(DEATHS).forEach(([id, d]) => {
+        const count = progress.deathCounts[id] || 0;
+        const el = document.createElement('div');
+        el.className = `journal-item ${count > 0 ? '' : 'locked'}`;
+        if (count > 0) {
+          const bClass = d.type === 'GRANDININĖ' ? 'badge-amber' : d.type === 'BŪSENOS' ? 'badge-slate' : 'badge-red';
+          el.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <strong style="font-size:0.92rem;">${d.title}</strong>
+              <span class="badge ${bClass}">${d.type} • x${count}</span>
+            </div>
+            <div style="font-size:0.83rem; color:#d0d6dc; line-height:1.35;">${d.comment}</div>
+            ${d.cause ? `<div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--amber); margin-top:4px;">Kaltas: ${d.cause}</div>` : ''}
+          `;
+        } else {
+          el.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:var(--font-mono); color:var(--text-muted);">???</strong>
+              <span class="badge badge-slate">UŽRAKINTA</span>
+            </div>
+          `;
+        }
+        list.appendChild(el);
+      });
+
+      document.getElementById('journal-modal').classList.add('active');
+    }
+
+    function closeJournal() {
+      AudioFX.click();
+      document.getElementById('journal-modal').classList.remove('active');
+      renderMenu();
+    }
+
+    /* ============================================================
+       10. ĮVYKIŲ SUSIEJIMAS
+       ============================================================ */
+    document.querySelectorAll('.sound-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AudioFX.unlock();
+        const on = AudioFX.toggle();
+        progress.sound = on;
+        saveProgress();
+        updateSoundButtons();
+        if (on) AudioFX.click();
+      });
+    });
+
+    document.getElementById('btn-start').addEventListener('click', startRun);
+    document.getElementById('btn-retry-death').addEventListener('click', startRun);
+    document.getElementById('btn-play-again').addEventListener('click', startRun);
+
+    document.getElementById('btn-next-scene').addEventListener('click', () => {
+      AudioFX.click();
+      if (!pendingTransition) return;
+      const tr = pendingTransition;
+      pendingTransition = null;
+      if (tr.isVictory) {
+        triggerVictory(tr.text);
+      } else {
+        runState.step += 1;
+        if (runState.step > progress.bestStep) {
+          progress.bestStep = runState.step;
+          saveProgress();
+        }
+        renderScene();
+      }
+    });
+
+    const goMenu = () => { AudioFX.click(); renderMenu(); showScreen('screen-menu'); };
+    document.getElementById('btn-menu-game').addEventListener('click', goMenu);
+    document.getElementById('btn-menu-death').addEventListener('click', goMenu);
+    document.getElementById('btn-menu-victory').addEventListener('click', goMenu);
+
+    document.getElementById('btn-journal-menu').addEventListener('click', openJournal);
+    document.getElementById('btn-journal-game').addEventListener('click', openJournal);
+    document.getElementById('btn-journal-death').addEventListener('click', openJournal);
+    document.getElementById('btn-journal-victory').addEventListener('click', openJournal);
+    document.getElementById('btn-close-journal').addEventListener('click', closeJournal);
+
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      AudioFX.click();
+      document.getElementById('reset-confirm').classList.add('active');
+    });
+    document.getElementById('btn-reset-no').addEventListener('click', () => {
+      AudioFX.click();
+      document.getElementById('reset-confirm').classList.remove('active');
+    });
+    document.getElementById('btn-reset-yes').addEventListener('click', () => {
+      AudioFX.click();
+      progress = defaultProgress();
+      progress.sound = AudioFX.isEnabled();
+      saveProgress();
+      openJournal();
+    });
+
+    // Init
+    AudioFX.setEnabled(progress.sound);
+    updateSoundButtons();
+    renderMenu();
+  </script>
+</body>
+</html>
