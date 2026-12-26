@@ -623,6 +623,119 @@
       text-align: center;
     }
     .confirm-strip.active { display: flex; }
+      /* === TAISYKLIŲ MODALAS === */
+    #rules-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1200;
+    }
+    #rules-modal.open {
+      display: flex;
+    }
+    .rules-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      background: var(--surface);
+      border: 3px solid var(--border-dark);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rules-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface-2);
+      border-bottom: 3px solid var(--border-dark);
+    }
+    .rules-title {
+      font-family: var(--font-title);
+      font-size: 1.35rem;
+      color: var(--amber);
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+    .rules-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .rules-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .rules-table th,
+    .rules-table td {
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .rules-table th {
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .rules-table td:first-child {
+      width: 112px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: var(--surface-2);
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .rules-table tr.row-hp td:first-child { color: #ff6b6b; }
+    .rules-table tr.row-pat td:first-child { color: #2ed5c0; }
+    .rules-table tr.row-sus td:first-child { color: var(--amber); }
+    .rules-table strong { color: #fff; }
+    .rules-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 2px solid var(--border-dark);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .rules-foot {
+      padding: 12px 14px;
+      border-top: 3px solid var(--border-dark);
+      background: var(--surface-2);
+    }
+    .rules-foot .btn {
+      width: 100%;
+    }
+    @media (max-width: 420px) {
+      .rules-table td:first-child {
+        width: 92px;
+        white-space: normal;
+        font-size: 0.7rem;
+      }
+      .rules-table { font-size: 0.83rem; }
+    }
   </style>
 </head>
 <body>
@@ -639,6 +752,64 @@
   </div>
 
   <!-- GĖDOS KNYGA MODAL -->
+    <div id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-heading" aria-hidden="true">
+    <div class="rules-card">
+      <div class="rules-head">
+        <div>
+          <div id="rules-heading" class="rules-title">KAIP IŠGYVENTI?</div>
+          <div id="rules-subtitle" class="rules-sub">Prieš pradedant dieną — greitos taisyklės</div>
+        </div>
+        <button id="btn-close-rules" class="icon-btn" aria-label="Uždaryti">✕</button>
+      </div>
+      <div class="rules-body">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Mechanika</th>
+              <th>Kaip veikia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>TIKSLAS</td>
+              <td>Išgyventi visus <strong>25 žingsnius</strong> pas uošvius ir gyvam išvažiuoti namo.</td>
+            </tr>
+            <tr class="row-hp">
+              <td>GYVYBĖ</td>
+              <td>Pradedi su <strong>100</strong>. Fizinė būklė — nukritus iki <strong>0</strong>, žaidimas baigiasi.</td>
+            </tr>
+            <tr class="row-pat">
+              <td>KANTRYBĖ</td>
+              <td>Pradedi su <strong>85</strong>. Nervų atsargos — nukritus iki <strong>0</strong>, neišlaikai ir miršti.</td>
+            </tr>
+            <tr class="row-sus">
+              <td>ĮTARUMAS</td>
+              <td>Pradedi su <strong>10</strong>. Veikia <strong>atvirkščiai</strong> (kuo mažiau, tuo geriau). Pasiekus <strong>100</strong> — uošvė tave permato.</td>
+            </tr>
+            <tr>
+              <td>TIKIMYBĖS</td>
+              <td>Rizikingi pasirinkimai turi sėkmės šansą (<strong>25–77 %</strong>). Paspaudus žaidimas tikrina likimą („Likimas sprendžia…“) — nepavykus miršti iškart.</td>
+            </tr>
+            <tr>
+              <td>GRANDINĖS</td>
+              <td>Kai kurie sprendimai atrodo nekalti tik iš pirmo žvilgsnio — jų pasekmės gali išlįsti vėliau ir sukelti <strong>grandininę mirtį</strong>.</td>
+            </tr>
+            <tr>
+              <td>GĖDOS KNYGA</td>
+              <td id="rules-deaths-cell">Kiekviena rasta mirtis saugoma automatiškai.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="rules-note">
+          Patarimas: ne visada apsimoka rizikuoti — kartais saugiau nusileisti ir patausoti gyvybę bei kantrybę.
+        </div>
+      </div>
+      <div class="rules-foot">
+        <button id="btn-rules-confirm" class="btn btn-amber">SUPRATAU, PRADEDAM →</button>
+      </div>
+    </div>
+  </div>
+
   <div id="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-heading">
     <div class="modal-panel">
       <div class="modal-header">
@@ -694,6 +865,7 @@
 
           <button id="btn-start" class="btn btn-amber">▶ PRADĖTI DIENĄ</button>
           <button id="btn-journal-menu" class="btn">📖 GĖDOS KNYGA</button>
+        <button id="btn-rules-menu" class="btn">📋 KAIP ŽAISTI</button>
         </div>
       </div>
 
@@ -724,7 +896,8 @@
           </div>
           <div style="display:flex; gap:5px;">
             <button class="icon-btn sound-toggle" title="Garsas">🔊</button>
-            <button id="btn-journal-game" class="icon-btn" title="Gėdos knyga">📖</button>
+            <button id="btn-rules-game" class="icon-btn" title="Taisyklės">?</button>
+          <button id="btn-journal-game" class="icon-btn" title="Gėdos knyga">📖</button>
             <button id="btn-menu-game" class="icon-btn" title="Meniu">Meniu</button>
           </div>
         </div>
@@ -930,57 +1103,57 @@
     })();
 
     /* ============================================================
-       3. PAGRINDINIS MIRČIŲ KATALOGAS (3 būsenos + 10 grandininių + tiesioginės)
+       3. PAGRINDINIS MIRČIŲ KATALOGAS (3 būsenos + 13 grandininių + tiesioginės)
        ============================================================ */
     const DEATHS = {
       // Būsenų mirtys (3)
         stat_gyvybe: { title: 'Biologija pasidavė', type: 'BŪSENOS', comment: 'Tavo kūnas nusprendė, kad geriau jau ilsėtis nei dar kartą sėdėti prie šito stalo.' },
         stat_kantrybe: { title: 'Nervinis lūžis', type: 'BŪSENOS', comment: 'Užvirtai ant stalo su mišraine ir uošvė pagaliau rado progą išbandyti seną ketaus keptuvę.' },
-        stat_itarumas: { title: 'Uošvė permatė tave kiaurai kaip maksimos maiselį', type: 'BŪSENOS', comment: 'Per daug melo per vieną dieną. Uošvė užrakino duris, atėmė raktelius ir pasikvietė visus kaimynus liudininkais.' },
+        stat_itarumas: { title: 'Uošvė permatė tave kiaurai kaip „Maximos“ maišelį', type: 'BŪSENOS', comment: 'Per daug melo per vieną dieną. Uošvė užrakino duris, atėmė raktelius ir pasikvietė visus kaimynus liudininkais.' },
 
-      // Grandininės mirtys (10)
-        c_skambutis_tel: { title: 'Išduota žinutė', type: 'GRANDININĖ', cause: '2 žingsnis — palikai telefoną su draugo žinute „Varom gert!“', comment: 'Uošvė per tris sekundes perskaitė apie „gėrimą su draugeliu“ ir nusprendė, kad čia tavo paskutinė viešnagė.' },
-        c_misraine_tulikas: { title: 'Majonezo atpildas', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta 2024-ųjų Velykų mišrainė', comment: 'Medinė būdelė neatlaikė trydos stiprios kaip mėnesinių pliūpsnis. Įrašyta į kaimo legendas.' },
-        c_batai_cepelinai: { title: 'Slidi tragedija', type: 'GRANDININĖ', cause: '3 žingsnis — purvini batai ant išeiginio kilimo ir grindų', comment: 'Šlapios grindys tapo čiuožykla. 10 litrų verdančių cepelinų nusileido tiesiai ant tavęs.' },
+      // Grandininės mirtys (13)
+        c_skambutis_tel: { title: 'Išduota žinutė', type: 'GRANDININĖ', cause: '2 žingsnis — įkišai telefoną neužrakinęs su draugo žinute', comment: 'Uošvė per tris sekundes perskaitė „bėgam į barelį gert alaus“ ir nusprendė, kad čia paskutinė tavo viešnagė.' },
+        c_misraine_tulikas: { title: 'Majonezo atpildas', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta pernykštė Velykų mišrainė', comment: 'Medinė būdelė neatlaikė trydos, stiprios kaip mėnesinių pliūpsnis. Įrašyta į kaimo legendas.' },
+        c_batai_cepelinai: { title: 'Slidi tragedija', type: 'GRANDININĖ', cause: '3 žingsnis — purvini batai ant išeiginio kilimo ir grindų', comment: 'Molis nuo tavo batų ant šlapio linoleumo tapo čiuožykla. 10 litrų puodas su verdančiais cepelinais nusileido tiesiai ant tavęs.' },
         c_samagonas_bulgarke: { title: 'Šešiasdešimt laipsnių ir apsukos', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Matyti dvi „bulgarkes“ vienu metu — bloga mintis. Pirštai išsiskyrė su ranka taikiai.' },
-        c_katilas_boom: { title: 'Sodybos kosmodromas', type: 'GRANDININĖ', cause: '8 žingsnis — užsuktas surūdijęs radiatoriaus ventilis', comment: 'Slėgis pasiekė orbitą. Katilinė tapo Musko rakieta.' },
-        c_raktas_passat: { title: 'Variklio šūvis', type: 'GRANDININĖ', cause: '9 žingsnis — pamestas veržliaraktis variklio skyriuje', comment: 'Užvedus variklį, 17-os numerio raktas tapo šrapneliu ir sustabdė tavo bachūro karjerą.' },
-        c_skambutis_bt: { title: 'Garso sistema „Gėda“', type: 'GRANDININĖ', cause: '2 žingsnis — draugas vis dar laukia atsakymo apie gėrimą', comment: 'Visu garsu pasigirdo draugo balso žinutė: „Ar jau pabėgai nuo tos raganos?“ Pabaiga.' },
-        c_misraine_pirtis: { title: 'Garinė mišrainė', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta 2024-ųjų Velykų mišrainė', comment: '110 laipsnių ir senas majonezas susijungė į Novičioką.' },
+        c_katilas_boom: { title: 'Sodybos kosmodromas', type: 'GRANDININĖ', cause: '8 žingsnis — užsuktas sovietinio katilo vožtuvas', comment: 'Slėgis pasiekė orbitą. Katilinė tapo Musko raketa.' },
+        c_raktas_passat: { title: 'Variklio šūvis', type: 'GRANDININĖ', cause: '9 žingsnis — pamestas 17-os raktas variklio skyriuje', comment: 'Užvedus variklį, 17-os numerio raktas tapo šrapneliu ir sustabdė tavo bachūro karjerą.' },
+        c_skambutis_bt: { title: 'Garso sistema „Gėda“', type: 'GRANDININĖ', cause: '2 žingsnis — palikai telefoną be lėktuvo režimo ir neatrašei draugui', comment: 'Visu garsu per kolonėlę pasigirdo nauja draugo balso žinutė: „Ar jau pabėgai nuo tos raganos?“ Pabaiga.' },
+        c_misraine_pirtis: { title: 'Garinė mišrainė', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta pernykštė Velykų mišrainė', comment: '110 laipsnių ir senas majonezas susijungė į tikrą „Novičioką“.' },
         c_stiklainis_arbata: { title: 'Neaiški uogienė', type: 'GRANDININĖ', cause: '12 žingsnis — iš rūsio paimtas neaiškus stiklainis be etiketės', comment: 'Tai buvo ne uogienė, o 2012-ųjų uošvio sodo tepalas. Skonis įsimintinas.' },
-        c_suo_ambush: { title: 'Naktinė „Princesė“', type: 'GRANDININĖ', cause: '5 žingsnis — po stalu spyrėte „Princesei“', comment: 'Taksas pasikvietė draugų ir užbaigė reikalą prie malkinės be liudininkų.' },
+        c_suo_ambush: { title: 'Naktinė „Princesė“', type: 'GRANDININĖ', cause: '5 žingsnis — po stalu stumtelėjai koja „Princesei“', comment: 'Taksas pasikvietė draugų ir užbaigė reikalą prie malkinės be liudininkų.' },
         c_samagonas_kopecios: { title: 'Gravitacijos egzaminas', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Kopėčios suposi lyg jachta per štormą. Palėpė laimėjo 1:0.' },
-        c_misraine_laiptai: { title: '14 kg ir pilvo revoliucija', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta pernai metų Velykų mišrainė', comment: 'Netinkamu metu sustojai ant laiptų. Burokėliai ir moliūgai užpildė tavo gyvenimo spragą.' },
-        c_samagonas_griovys: { title: 'Paskutinis posūkis', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Girtas atbuliniu gazuodamas pataikei tiesiai į uošvio šulinį. Vanduo nuo šiol iš bambalių.' },
+        c_misraine_laiptai: { title: '14 kg ir pilvo revoliucija', type: 'GRANDININĖ', cause: '4 žingsnis — suvalgyta pernykštė Velykų mišrainė', comment: 'Nešant maišus per laiptus viduriai staiga sugrojo aliarmą. Burokėliai ir moliūgai užpildė tavo gyvenimo spragą.' },
+        c_samagonas_griovys: { title: 'Paskutinis posūkis', type: 'GRANDININĖ', cause: '6 žingsnis — išgertas uošvio samagonas', comment: 'Girtas gazuodamas atbulom pataikei tiesiai į uošvio šulinį. Vanduo nuo šiol — iš bambalių.' },
 
       // Tiesioginės / RNG mirtys
-        d_stulpas: { title: 'Betoninis sveikinimas', type: 'TIESIOGINĖ', comment: 'Vartai pasirodo buvo siauresni nei tavo vairavimo įgūdžiai.' },
+        d_stulpas: { title: 'Betoninis sveikinimas', type: 'TIESIOGINĖ', comment: 'Vartai, pasirodo, buvo siauresni nei tavo vairavimo įgūdžiai.' },
         d_ragana: { title: 'Atviras mikrofonas', type: 'TIESIOGINĖ', comment: 'Uošvė stovėjo už durų ir tiksliai išgirdo, kur atvažiavai.' },
         d_plyteles: { title: 'Skrydis koridoriuje', type: 'TIESIOGINĖ', comment: 'Kojinės ir sovietinės plytelės suveikė kaip ledo čiuožykla tiesiai pakaušiu į komodą.' },
-        d_kocelas: { title: 'Sultinga tiesa', type: 'TIESIOGINĖ', comment: 'Uošvė patikrino tavo medicininę kortelę, nusivylimo akyse nebuvo įmanoma nepastebėti.' },
-        d_misraine_busted: { title: 'Majonezo išdavystė', type: 'TIESIOGINĖ', comment: 'Šuo iškart sulojo ant tavęs, o uošvė pamatė mišrainę ant grindų. Teko valgyti visą dubenį iš karto.' },
-        d_suo_kulkna: { title: 'Taktinė klaida', type: 'TIESIOGINĖ', comment: '„Princesė“ pamatė kas čia ALFA, ir tai ne tu.' },
+        d_kocelas: { title: 'Sultinga tiesa', type: 'TIESIOGINĖ', comment: 'Uošvė prisiminė, kaip pernai pats kirtai mišrainę su majonezu. Iš nusivylimo ji tik čiupo kočėlą — kalbėti daugiau nebereikėjo.' },
+        d_misraine_busted: { title: 'Majonezo išdavystė', type: 'TIESIOGINĖ', comment: 'Po stalu tūnojęs šuo iškart sulojo ant tavęs, o uošvė pamatė mišrainę ant grindų. Teko valgyti visą dubenį iš karto.' },
+        d_suo_kulkna: { title: 'Taktinė klaida', type: 'TIESIOGINĖ', comment: '„Princesė“ pamatė, kas čia ALFA, ir tai ne tu.' },
         d_fikusas: { title: 'Cheminė ataka', type: 'TIESIOGINĖ', comment: 'Uošvio samagonas išniekino vazoną, o garai prarijo tave kartu su uošvės mylimiausiu augalu.' },
-        d_albumas: { title: 'Kultūrinis įžeidimas', type: 'TIESIOGINĖ', comment: 'Tai buvo pati uošvė 1994-aisiais. Albumas užsivertė tiksliai ties tavo sprandu.' },
-        d_langas: { title: 'Sovietinė gravitacija', type: 'TIESIOGINĖ', comment: 'Lango rėmas atsikabino nuo vyrių ir nusileido tiesiai ant tavo kaklo, taip tave ir atsimins.' },
+        d_albumas: { title: 'Kultūrinis įžeidimas', type: 'TIESIOGINĖ', comment: 'Tai buvo pati uošvė 1994-aisiais — ir jos humoro jausmas ten pat pasiliko. Sunkus albumas užsivertė tiksliai ties tavo sprandu.' },
+        d_langas: { title: 'Sovietinė gravitacija', type: 'TIESIOGINĖ', comment: 'Lango rėmas atsikabino nuo vyrių ir nusileido tiesiai ant tavo kaklo — taip tave ir atsimins.' },
         d_gara_ugnis: { title: 'Darwinas džiaugiasi', type: 'TIESIOGINĖ', comment: 'Garažo durys nuskrido tris metrus, o tu įgijai greitą brokolio šukuoseną.' },
-        d_220v: { title: 'Kaimo elektrikas', type: 'TIESIOGINĖ', comment: '220 voltų greitai paaiškino, kad šįkart saugikliu tapai tu. Uošvė priėjusi net nepaklausė, ar gyvas — tik susinervino, kad apdeginai jos gerąją monetą.' },
-        d_tel_stalas: { title: 'Per greiti pirštai', type: 'TIESIOGINĖ', comment: 'Paspardei stalo koją, išpylei sriubą tiesiai uošvei į klumpes ir liko tik bėgti — nespėjai.' },
+        d_220v: { title: 'Kaimo elektrikas', type: 'TIESIOGINĖ', comment: '220 voltų greitai paaiškino, kad šįkart saugikliu tapai tu. Uošvė net nepaklausė, ar gyvas — tik susinervino, kad apdeginai senelio monetą.' },
+        d_tel_stalas: { title: 'Per greiti pirštai', type: 'TIESIOGINĖ', comment: 'Vietoj užrakinimo visu garsu paleidai Petrą Grietininį: „Ir man viskas pohui!“ Virtuvėje stojo mirtina tyla — o paskui nutilai ir tu.' },
         d_stiklainis_boom: { title: 'Rūsio granata', type: 'TIESIOGINĖ', comment: 'Fermentacija pasiekė kritinę ribą. Stiklainis sprogo kaip Muskat šampano butelis per kaimyno žmonos pusseserės vestuves.' },
         d_tulikas_durys: { title: 'Šventos ramybės kaina', type: 'TIESIOGINĖ', comment: 'Durys atsilapojo ir tave pasitiko toks koncentruotas šaltienos ir žirnių kvapas, kad organizmas tiesiog išjungė šviesą. Uošvis net nesutriko — tik piktai pasikišo laikraštį po pažastimi.' },
         d_cepelinai_skrydis: { title: 'Verdantis baseinas', type: 'TIESIOGINĖ', comment: 'Uošvė išsigando tavo šūksnio, paslydo pati ir cepelinai atsidūrė ant tavo veido.' },
-        d_bulgarke_diskas: { title: 'Skriejantis diskas', type: 'TIESIOGINĖ', comment: 'Be apsaugos diskas sugalvojo skristi ne į lentą, o tiesiai į tave.' },
-        d_garai: { title: 'Lietuviškas geizeris', type: 'TIESIOGINĖ', comment: 'Atsisuko visas vožtuvas iškart ir virtai kaip koldūnas per 2 sekundes.' },
-        d_passat_bumper: { title: 'Pirmas bėgis', type: 'TIESIOGINĖ', comment: 'Uošvis pamiršo pavarą ir pasitikrino, kiek atlaiko tavo keliai tarp bamperio ir stalo.' },
-        d_vaza_bt: { title: 'Šuolis į šukes', type: 'TIESIOGINĖ', comment: 'Ta vaza išgyveno tris kraustymusis, infliaciją ir penkis uošvio jubiliejus — bet neišgyveno tavo kojų. Kol bandei pasakyti „čia tik sena vaza“, sekcijoje liko tuščia vieta, o giminėje — vienu žentu mažiau.' },
+        d_bulgarke_diskas: { title: 'Skriejantis diskas', type: 'TIESIOGINĖ', comment: 'Be apsaugos diskas užstrigo lentoje, trūko ir sugalvojo skristi tiesiai į tave.' },
+        d_garai: { title: 'Lietuviškas geizeris', type: 'TIESIOGINĖ', comment: 'Nusisuko visas vožtuvas iškart ir išvirei kaip koldūnas per dvi sekundes.' },
+        d_passat_bumper: { title: 'Pirmas bėgis', type: 'TIESIOGINĖ', comment: 'Uošvis pamiršo išimti pirmą pavarą ir patikrino, kiek atlaiko tavo keliai tarp bamperio ir darbastalio.' },
+        d_vaza_bt: { title: 'Šuolis į šukes', type: 'TIESIOGINĖ', comment: 'Ta vaza išgyveno tris kraustymusis, infliaciją ir penkis uošvio jubiliejus — bet neišgyveno tavo šuolio. Sekcijoje liko tuščia vieta, o giminėje — vienu žentu mažiau.' },
         d_pirtis_sokas: { title: 'Kontrastinis finišas', type: 'TIESIOGINĖ', comment: 'Termošokas buvo stipresnis už tavo optimizmą — griuvai veidu į žolę su amžina šypsena.' },
         d_arbata_verda: { title: 'Karštas mandagumas', type: 'TIESIOGINĖ', comment: 'Uošvis švystelėjo karštą arbatą tau į akis, ir po sekundės jau tikrinai sienos tinko tvirtumą. Bent jau išsiaiškinai, kad mūras tvirtesnis už tave.' },
-        d_tvora_kastuvas: { title: 'Naktinis sprintas', type: 'TIESIOGINĖ', comment: 'Maišas užkliuvo, atsiskyrė per vidurį, o bėgant užkibai ant žemo spygliuoto laido.' },
+        d_tvora_kastuvas: { title: 'Naktinis sprintas', type: 'TIESIOGINĖ', comment: 'Maišas užkliuvo ir suplyšo per vidurį, o bėgant užsikabinai už žemos spygliuotos vielos.' },
         d_kopecios: { title: 'Lūžęs laiptelis', type: 'TIESIOGINĖ', comment: 'Trečias laiptelis priminė, kad 1978-ųjų pušis turi galiojimo laiką.' },
         d_crt_tv: { title: 'Įžeminimas', type: 'TIESIOGINĖ', comment: 'Po tokio „bum“ per visą kambarį pasklido karštų dulkių ir ozono kvapas. Daugiau „Panoramos“ šiame name nebus — ir tavo vizitų taip pat.' },
         d_politika: { title: 'Šakučių mūšis', type: 'TIESIOGINĖ', comment: 'Per 4 sekundes tapai valstybės priešu ir su tavimi diskutuoti ėmėsi kočėlas.' },
         d_stiklainiai_laiptai: { title: 'Konservuota karma', type: 'TIESIOGINĖ', comment: 'Uošvė pagavo tave su maišu ir paleido burokėlių stiklainį tiesiai į pakaušį.' },
-        d_griovys_finisas: { title: 'Paskutinis metras', type: 'TIESIOGINĖ', comment: 'Taip skubėjai namo, kad mašina nusileido tiesiai į griovį šalia uošvio šulinio.' },
+        d_griovys_finisas: { title: 'Paskutinis metras', type: 'TIESIOGINĖ', comment: 'Taip skubėjai namo, kad mašina nulėkė tiesiai į griovį šalia uošvio šulinio.' },
         d_zmona_finisas: { title: 'Išdaviko pabaiga', type: 'TIESIOGINĖ', comment: 'Žmona ir uošvė pavijo tave už 300 metrų. Mašinos rakteliai nebebuvo reikalingi.' }
     };
 
@@ -1108,226 +1281,226 @@
     const SCENES = [
       {
         id: 1, stamp: '01 • KIEMO VARTAI',
-        text: 'Mašina darda per sodybos duobes. Kreivi vartai vos atsidaro, o uošvis jau įkalęs mojuoja, lyg pamatęs sugėrovą.',
+        text: 'Atvažiavot su žmona — mašina darda per sodybos duobes. Kreivi vartai vos atsidaro, o uošvis jau įkalęs mojuoja, lyg pamatęs sugėrovą.',
         choices: [
-          { label: 'Pastatyti ant kaimyno šviežiai nupjautos vejos', effects: { itarumas: 23, kantrybe: 10 }, result: 'Mašina liko švari, bet kaimynas to nepamirš.' },
-          { label: 'Prasmukti pro kreivus siaurus kiemo vartus', chance: 0.55, onSuccess: { effects: { kantrybe: 10, itarumas: -10 }, result: 'Milimetro tikslumu! Respect iš uošvio.' }, onFail: 'd_stulpas' },
-          { label: 'Palikti mašiną ant kelio ir eiti pėsčiomis', effects: { gyvybe: -8, kantrybe: -8, itarumas: 12 }, result: 'Nusipurvinai kelnes, bet bent jau ratai liko vietoj.' }
+          { label: 'Pastatyti prie vartų ant kaimyno šviežiai nupjautos vejos', effects: { itarumas: 21, kantrybe: 11 }, result: 'Mašina liko švari, bet kaimynas to nepamirš.' },
+          { label: 'Prasmukti pro kreivus siaurus kiemo vartus', chance: 0.65, onSuccess: { effects: { kantrybe: 11, itarumas: -11 }, result: 'Milimetro tikslumu! Respect iš uošvio.' }, onFail: 'd_stulpas' },
+          { label: 'Palikti mašiną prie pat vartų ir eiti pėsčiomis', effects: { gyvybe: -7, kantrybe: -7, itarumas: 11 }, result: 'Nusipurvinai kelnes, bet bent jau ratai ir bamperis liko vietoj.' }
         ]
       },
       {
         id: 2, stamp: '02 • PASKUTINĖ ŽINUTĖ',
         text: 'Prieš pat užeinant į vidų supypsi telefonas. Draugas rašo: „Gelbėk, bėgam į barelį gert alaus, kol neuždarė!“ Tavo ranka jau ant durų rankenos.',
         choices: [
-          { label: 'Greitai įkišti telefoną į kišenę neužrakinęs', setFlag: 'slaptas_skambutis', effects: { itarumas: 8 }, result: 'Lyg ir niekas nepastebėjo. Ekranas kišenėje dar kurį laiką švietė.' },
-          { label: 'Įjungti lėktuvo režimą ir apsimesti kad nėra ryšio šitame kaime', effects: { kantrybe: 11, itarumas: 15 }, result: 'Ramu, bet uošvė iškart įtartinai nužvelgė tavo tylų telefoną.' },
-          { label: 'Atrašyti balsu: „pas raganą išvažiavau“', chance: 0.35, onSuccess: { effects: { kantrybe: 18 }, result: 'Durų tarpas buvo uždaras — išnešei sveiką kailį.' }, onFail: 'd_ragana' }
+          { label: 'Greitai įkišti telefoną į kišenę neužrakinęs', setFlag: 'slaptas_skambutis', effects: { itarumas: 7 }, result: 'Lyg ir niekas nepastebėjo. Ekranas kišenėje dar kurį laiką švietė.' },
+          { label: 'Įjungti lėktuvo režimą ir apsimesti, kad nėra ryšio šitame kaime', effects: { kantrybe: 12, itarumas: 14 }, result: 'Ramu, bet uošvė iškart įtartinai nužvelgė tavo tylų telefoną.' },
+          { label: 'Atrašyti balsu: „Pas raganą atvažiavau“', chance: 0.45, onSuccess: { effects: { kantrybe: 20 }, result: 'Durys buvo uždarytos — išnešei sveiką kailį.' }, onFail: 'd_ragana' }
         ]
       },
       {
         id: 3, stamp: '03 • ŠVENTINIS KILIMAS',
-        text: 'Prieškambaryje guli milžiniškas bordo kilimas, toks pat kaip vonioje ant sienos. Uošvė paduoda legendines svečių šlepetes — 39 dydžio, nors tavo kojos 45-os.',
+        text: 'Prieškambaryje guli milžiniškas bordo kilimas, toks pat kaip vonioje ant sienos. Uošvė paduoda legendines svečių šlepetes — 39 dydžio, nors tavo koja — 45-o dydžio.',
         choices: [
-          { label: 'Sugrūsti kojas į mažas šlepetes per skausmą', effects: { gyvybe: -15, kantrybe: -10 }, result: 'Pirštai susirietė į klaustukus, bet širdis uošvei atlyžo.' },
-          { label: 'Prasmukti su purvinais batais kilimo pakraščiu', setFlag: 'neisvalyti_batai', effects: { itarumas: 12, kantrybe: 7 }, result: 'Liko vos pora molio lašelių ant grindų. Gal neišlys.' },
-          { label: 'Atsisakyti ir eiti basam ant ledinių plytelių', chance: 0.51, onSuccess: { effects: { gyvybe: -11, itarumas: -10 }, result: 'Kojos užšalo, bet kilimas liko švarus.' }, onFail: 'd_plyteles' }
+          { label: 'Sugrūsti kojas į mažas šlepetes per skausmą', effects: { gyvybe: -14, kantrybe: -9 }, result: 'Pirštai susirietė į klaustukus, bet širdis uošvei atlyžo.' },
+          { label: 'Prasmukti su purvinais batais kilimo pakraščiu', setFlag: 'neisvalyti_batai', effects: { itarumas: 11, kantrybe: 8 }, result: 'Liko vos pora molio gabalėlių ant grindų. Gal nepastebės.' },
+          { label: 'Atsisakyti ir likti vien su kojinėmis ant ledinių plytelių', chance: 0.61, onSuccess: { effects: { gyvybe: -10, itarumas: -11 }, result: 'Kojos užšalo, bet kilimas liko švarus.' }, onFail: 'd_plyteles' }
         ]
       },
       {
-        id: 4, stamp: '04 • PERNYKŠČIŲ METŲ VELYKŲ MIŠRAINĖ',
+        id: 4, stamp: '04 • PERNYKŠTĖ VELYKŲ MIŠRAINĖ',
         text: 'Virtuvėje ant stalo nutupia dubuo pilkšvos spalvos mišrainės. „Valgyk, ženteli, čia su naminiu majonezu — dar visai gera!“',
         choices: [
-          { label: 'Suvalgyti viską ir pagirti su šypsena', setFlag: 'sugedusi_misraine', effects: { gyvybe: -23, itarumas: -22, kantrybe: -8 }, result: 'Skrandis sugrojo žemą bosą, bet uošvė švytėjo kaip Kalėdų eglutė.' },
-          { label: 'Sakyti, kad turi mirtiną alergiją majonezui', chance: 0.67, onSuccess: { effects: { kantrybe: 14, itarumas: 19 }, result: 'Uošvė sumurmėjo „silpnas jaunimas“, bet dubenį patraukė.' }, onFail: 'd_kocelas' },
-          { label: 'Slapčia nustumti dalį po stalu, kai ji nusisuka', chance: 0.65, onSuccess: { effects: { kantrybe: 7, itarumas: 6 }, result: 'Operacija pavyko — net šaukštas nesuskambėjo.' }, onFail: 'd_misraine_busted' }
+          { label: 'Suvalgyti viską ir pagirti su šypsena', setFlag: 'sugedusi_misraine', effects: { gyvybe: -21, itarumas: -24, kantrybe: -7 }, result: 'Skrandis sugrojo žemą bosą, bet uošvė švytėjo kaip Kalėdų eglutė.' },
+          { label: 'Sakyti, kad turi mirtiną alergiją majonezui', chance: 0.77, onSuccess: { effects: { kantrybe: 15, itarumas: 17 }, result: 'Uošvė sumurmėjo „silpnas jaunimas“, bet dubenį patraukė.' }, onFail: 'd_kocelas' },
+          { label: 'Slapčia nustumti dalį po stalu, kai ji nusisuka', chance: 0.75, onSuccess: { effects: { kantrybe: 8, itarumas: 5 }, result: 'Operacija pavyko — net šaukštas nesuskambėjo.' }, onFail: 'd_misraine_busted' }
         ]
       },
       {
         id: 5, stamp: '05 • SARGINIS ŽVĖRIS „PRINCESĖ“',
         text: 'Po stalu tūno riebus taksas smirdančiu snukiu. Jis žiūri tiesiai į tavo kulkšnį ir tyliai urzgia, kol uošvė neša sriubą.',
         choices: [
-          { label: 'Atiduoti jam vienintelį gerą kumpio gabalą', effects: { kantrybe: -12, itarumas: -11 }, result: 'Žvėris patenkintas atsirūgo ir nusigręžė.' },
-          { label: 'Lengvai stumtelėti koja po stalu, kad atstotų', setFlag: 'uzgauliojai_suni', effects: { kantrybe: 11 }, result: 'Šuo nulėkė, bet atsisuko tokiu žvilgsniu, lyg užsirašytų tavo automobilio numerius.' },
-          { label: 'Įsistebeilyti į jo akis, kad parodytum, kas bosas', chance: 0.65, onSuccess: { effects: { kantrybe: 14 }, result: 'Šuo sumirkčiojo pirmas. Maža pergalė!' }, onFail: 'd_suo_kulkna' }
+          { label: 'Atiduoti jam vienintelį gerą kumpio gabalą', effects: { kantrybe: -11, itarumas: -12 }, result: 'Žvėris patenkintas atsirūgo ir nusigręžė.' },
+          { label: 'Lengvai stumtelėti koja po stalu, kad atstotų', setFlag: 'uzgauliojai_suni', effects: { kantrybe: 12 }, result: 'Šuo nulėkė, bet atsisuko tokiu žvilgsniu, lyg užsirašytų tavo automobilio numerius.' },
+          { label: 'Įsistebeilyti į jo akis, kad parodytum, kas bosas', chance: 0.75, onSuccess: { effects: { kantrybe: 15 }, result: 'Šuo sumirkčiojo pirmas. Maža pergalė!' }, onFail: 'd_suo_kulkna' }
         ]
       },
       {
         id: 6, stamp: '06 • UOŠVIO „VAISTAI“',
-        text: 'Kol uošvė užsiėmusi virykle, uošvis ištraukia drumstą litrinį stiklainį be etiketės: „Šviežias, šešiasdešimt laipsnių. Prieš maistą — būtina.“',
+        text: 'Kol uošvė užsiėmusi virykle, uošvis ištraukia drumstą litrinį stiklainį be etiketės: „Šviežias, šešiasdešimt laipsnių. Prie sriubos — būtina.“',
         choices: [
-          { label: 'Išlenkti vienu mauku be užkandos', setFlag: 'isgertas_samagonas', effects: { gyvybe: -20, kantrybe: 13, itarumas: -18 }, result: 'Akys pasidarė drėgnos, bet uošvio akyse iškart tapai „savu žmogumi“.' },
-          { label: 'Slapčia supilti į fikusą už užuolaidos', chance: 0.65, onSuccess: { effects: { kantrybe: 7, itarumas: 8 }, result: 'Fikusas kiek pagelto, bet bent jau tu matai ryškiai.' }, onFail: 'd_fikusas' },
-          { label: 'Atsisakyti ir pasakyti „aš prie vairo“', effects: { itarumas: 19, kantrybe: -8 }, result: 'Uošvis nusivylė lyg būtum išdavęs vėliavą, bet tau liko blaivi galva.' }
+          { label: 'Išlenkti stiklinę vienu mauku be užkandos', setFlag: 'isgertas_samagonas', effects: { gyvybe: -18, kantrybe: 14, itarumas: -20 }, result: 'Akys pasidarė drėgnos, bet uošvio akyse iškart tapai „savu žmogumi“.' },
+          { label: 'Slapčia supilti į fikusą už užuolaidos', chance: 0.75, onSuccess: { effects: { kantrybe: 8, itarumas: 7 }, result: 'Fikusas kiek pagelto, bet bent jau tu matai ryškiai.' }, onFail: 'd_fikusas' },
+          { label: 'Atsisakyti ir pasakyti „aš prie vairo“', effects: { itarumas: 17, kantrybe: -7 }, result: 'Uošvis nusivylė lyg būtum išdavęs vėliavą, bet tau liko blaivi galva.' }
         ]
       },
       {
         id: 7, stamp: '07 • ŠEIMOS FOTOALBUMAS',
-        text: 'Įstrigai ant išsigulėjusios sofos tarp dviejų pagalvių. Uošvė atverčia 1998-ųjų albumą ir smalsiai klausia: „O kodėl šitoje nuotraukoje žmona atrodo kaip tavo bendradarbė?“',
+        text: 'Įstrigai išsigulėjusioj sofoj. Uošvė atverčia 1994-ųjų albumą, baksteli į pageltusią nuotrauką ir saldžiai klausia: „Na, ženteli, ar pažįsti? Graži čia, ar ne?“ Nuotraukoj — moteris su tokiu pūstu cheminiu, kad pro duris turbūt reikėjo eiti šonu.',
         choices: [
-          { label: 'Pulti girti senas šukuosenas ir šypsotis', effects: { kantrybe: -12, itarumas: -14, gyvybe: 7 }, result: 'Atsikvėpei. Puslapį pagaliau užvertė.' },
-          { label: 'Užsikosėti ir tylėti spoksant į lubas', effects: { itarumas: 19, kantrybe: -4 }, result: 'Tyla buvo tokia tiršta, kad ją galima buvo tepti ant duonos.' },
-          { label: 'Pajuokauti apie 90-ųjų šukuoseną', chance: 0.55, onSuccess: { effects: { kantrybe: 18, itarumas: -7 }, result: 'Net uošvis sukikeno į ūsų kampą.' }, onFail: 'd_albumas' }
+          { label: 'Pulti girti: „Tikra žurnalo gražuolė!“ ir tik linkčioti', effects: { kantrybe: -11, itarumas: -15, gyvybe: 8 }, result: 'Atsipūtei. Uošvė švyti, bet dabar 20 minučių klausysies apie tų metų madą.' },
+          { label: 'Užsikosėti ir tylėti spoksant į lubas', effects: { itarumas: 17, kantrybe: -4 }, result: 'Tyla buvo tokia tiršta, kad ją galima buvo tepti ant duonos.' },
+          { label: 'Pajuokauti: „Šiandien tokią šukuoseną tik per Heloviną pamatytum!“', chance: 0.65, onSuccess: { effects: { kantrybe: 20, itarumas: -8 }, result: 'Net uošvis sukikeno į ūsų kampą: „Tokia mada tada buvo, ką padarysi!“' }, onFail: 'd_albumas' }
         ]
       },
       {
         id: 8, stamp: '08 • TROPINĖ SAUNA KAMBARYJE',
-        text: 'Ketaus radiatoriai kaista taip, kad sienos pradeda sklisti asfalto kvapu. Kambaryje +32 °C. Uošvė dingsta virtuvėje pusei minutės.',
+        text: 'Ketaus radiatoriai kaista taip, kad nuo sienų pradeda sklisti asfalto kvapas. Kambaryje +32 °C. Uošvė dingsta virtuvėje pusei minutės.',
         choices: [
-          { label: 'Užsukti surūdijusį katilo ventilį', setFlag: 'sugadintas_katilas', effects: { gyvybe: 11, kantrybe: 14 }, result: 'Vamzdis tyliai suburbuliavo ir pasidarė maloniai vėsiau.' },
-          { label: 'Slapčia praverti medinį langą porai centimetrų', chance: 0.65, onSuccess: { effects: { gyvybe: 14, kantrybe: 11 }, result: 'Tyras šaltas oras! Jautiesi lyg atgimęs.' }, onFail: 'd_langas' },
-          { label: 'Tyliai prakaituoti ir atsigaivinti šiltu vandeniu', effects: { gyvybe: -12, kantrybe: -12 }, result: 'Siela išgaravo per nugarą, bet katilo nelietei.' }
+          { label: 'Nulėkti į katilinę ir užsukti sovietinio katilo vožtuvą', setFlag: 'sugadintas_katilas', effects: { gyvybe: 12, kantrybe: 15 }, result: 'Vamzdžiai tyliai suburbuliavo ir pasidarė maloniai vėsiau.' },
+          { label: 'Slapčia praverti medinį langą porai centimetrų', chance: 0.75, onSuccess: { effects: { gyvybe: 15, kantrybe: 12 }, result: 'Tyras šaltas oras! Jautiesi lyg atgimęs.' }, onFail: 'd_langas' },
+          { label: 'Tyliai prakaituoti ir atsigaivinti šiltu vandeniu', effects: { gyvybe: -11, kantrybe: -11 }, result: 'Siela išgaravo per nugarą, bet katilo nelietei.' }
         ]
       },
       {
         id: 9, stamp: '09 • EKSPEDICIJA Į GARAŽĄ',
-        text: 'Uošvis taria: „Parodysiu, kokius raktus radau“. Viduje smirda dyzeliu ir 40 metų kauptu metalu. Virš atidaryto „Passat B5“ kapoto kaba šviesi žarna ir sena veržlė.',
+        text: 'Uošvis nusiveda tave į tamsų garažą: „Eikš, parodysiu savo raktų kolekciją ir kartu „Passatą“ apžiūrėsim.“ Viduje trenkia dyzeliu, tepalais ir 40 metų kauptu metalu. Po atidarytu kapotu prie diržų maskatuoja atsilaisvinęs 17-os numerio varžtas, o šalia ant sparno pastatytas atviras benzino kanistras žoliapjovei.',
         choices: [
-          { label: 'Rankas laikyti už nugaros ir tik linksėti', effects: { kantrybe: -8, itarumas: -11 }, result: 'Geriausia strategija muziejuje — nieko neliesti.' },
-          { label: 'Pasiūlyti „greitai priveržti“ laisvą varžtą', setFlag: 'pamestas_raktas_garaze', effects: { itarumas: 8, kantrybe: 7 }, result: 'Veržliaraktis paslydo ir kažkur giliai cinktelėjo variklio skyriuje. Uošvis nematė.' },
-          { label: 'Pasišviesti degikliu tiesiai prie kuro bako', chance: 0.15, onSuccess: { effects: { kantrybe: 18 }, result: 'Stebuklas! Garai nesusprogo — net pats uošvis sustingo.' }, onFail: 'd_gara_ugnis' }
+          { label: 'Rankas laikyti už nugaros ir tik linksėti', effects: { kantrybe: -7, itarumas: -12 }, result: 'Geriausia strategija šiame metalo muziejuje — nieko neliesti.' },
+          { label: 'Pasiūlyti greitai priveržti laisvą 17-os varžtą', setFlag: 'pamestas_raktas_garaze', effects: { itarumas: 7, kantrybe: 8 }, result: 'Kol uošvis nusisuko įkalt dar vieną gurkšnį, 17-os raktas paslydo ir tamsoje cinktelėjo kažkur giliai prie variklio. Niekas nieko nematė.' },
+          { label: 'Pasišviesti žiebtuvėliu prie pat atviro benzino kanistro', chance: 0.45, onSuccess: { effects: { kantrybe: 20 }, result: 'Stebuklas! Benzino garai neužsiliepsnojo — uošvis iš baimės net akimirką prablaivėjo.' }, onFail: 'd_gara_ugnis' }
         ]
       },
       {
         id: 10, stamp: '10 • ELEKTROS SKYDINĖ',
-        text: 'Šviesos staiga mirksi ir užgęsta! Uošvė šaukia iš tamsos: „Tu gi kompiuteriuose dirbi, sutvarkyk saugiklius!“ Viduje matosi pliki aliuminio laidai ir izoliuotas atsuktuvas.',
+        text: 'Grįžus į namus užgesta šviesa! „Tu gi prie kompiuterių — sutvarkyk!“ Pašvietęs telefonu atidarai skydinę: pliki laidai, kirtiklis ir izoliuotas atsuktuvas. Uošvė paduoda varinę monetą: „Senelis šitaip taisydavo.“',
         choices: [
-          { label: 'Įstatyti varinę monetą kaip seneliai mokė', chance: 0.50, onSuccess: { effects: { itarumas: -18, kantrybe: 11 }, result: 'Lemputė užsidegė! Uošvė vadina tave genijumi.' }, onFail: 'd_220v' },
-          { label: 'Pirmiausia išjungti pagrindinį kirtiklį tamsoje', effects: { kantrybe: -8, itarumas: -7, gyvybe: 7 }, result: 'Protingai ir nuobodžiai. Šviesa sugrįžo paspaudus mygtuką.' },
-          { label: 'Pasakyti „čia reikia kviesti elektriką“', effects: { itarumas: 23, kantrybe: -8 }, result: 'Uošvė jau žiūri į tave taip, lyg būtum be rankų.' }
+          { label: 'Įstatyti senelio varinę monetą vietoj saugiklio', chance: 0.60, onSuccess: { effects: { itarumas: -20, kantrybe: 12 }, result: 'Šviesa sugrįžo! Uošvė vadina tave genijumi, tik iš skydinės smirda svilėsiais.' }, onFail: 'd_220v' },
+          { label: 'Išjungti kirtiklį, sutvarkyti kontaktą ir vėl įjungti', effects: { kantrybe: -7, itarumas: -8, gyvybe: 8 }, result: 'Protinga, saugu ir nuobodu. Šviesa sugrįžo, pirštai sveiki.' },
+          { label: 'Pasakyti „čia reikia kviesti elektriką“', effects: { itarumas: 21, kantrybe: -7 }, result: 'Uošvė nužvelgė tave lyg berankį, pati kumščiu trenkė per skydinę — ir šviesa atsirado.' }
         ]
       },
       {
         id: 11, stamp: '11 • ATRAKINTAS TELEFONAS',
-        text: 'Šviesa grįžo, bet uošvė tiesia ranką: „Parodyk tą Facebooko receptą telefone!“ Tavo telefonas guli ant stalo atrakinęs ekraną.',
+        text: 'Šviesa grįžo, sėdi atgal prie ataušusios sriubos — o telefonas po skydinės guli ant stalo atrakintas. Uošvė tiesia ranką: „Parodyk tą receptą feisbuke!“',
         choices: [
-          { label: 'Ramiai paduoti telefoną su šypsena', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_tel' }, effects: { itarumas: -11, kantrybe: -12 }, result: 'Nieko kompromituojančio nerado, tik piktinosi, kad per šviesus ekranas.' },
-          { label: 'Griebti telefoną šaukiant „čia virusas!“', effects: { itarumas: 23, kantrybe: -4 }, result: 'Uošvė mirktelėjo lyg FTB agentė, bet telefonas liko pas tave.' },
-          { label: 'Pabandyti užrakinti ekraną po stalu nematomai', chance: 0.65, onSuccess: { effects: { kantrybe: 11, itarumas: -7 }, result: 'Pavyko! „Oi, netyčia išsijungė“, sumurmi.' }, onFail: 'd_tel_stalas' }
+          { label: 'Ramiai paduoti telefoną su šypsena', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_tel' }, effects: { itarumas: -12, kantrybe: -11 }, result: 'Nieko įtartino nerado — tik paburbėjo, kad per ryškus ekranas ir per mažos raidės.' },
+          { label: 'Griebti telefoną šaukiant „čia virusas!“', effects: { itarumas: 21, kantrybe: -4 }, result: 'Uošvė prisimerkė lyg tardytoja iš FTB, bet telefonas liko pas tave.' },
+          { label: 'Slapčia nuleisti telefoną po stalu ir užrakinti', chance: 0.75, onSuccess: { effects: { kantrybe: 12, itarumas: -8 }, result: 'Pavyko! „Oi, po žibintuvėlio baterija nusėdo“, ramiai sumurmi.' }, onFail: 'd_tel_stalas' }
         ]
       },
       {
         id: 12, stamp: '12 • RŪSIO DOVANĖLĖ',
-        text: 'Uošvė siunčia į tamsų rūsį parnešti „gerų agurkų“. Po silpna 40 W lempute ant lentynų stovi du vienodi dulkėti stiklainiai be užrašų.',
+        text: 'Uošvė siunčia į tamsų rūsį: „Parnešk agurkų prie stalo arba uogienės arbatai!“ Po silpna 40 W lempute lentynos nukrautos dulkėtais stiklainiais be etikečių.',
         choices: [
-          { label: 'Paimti tamsų stiklainį nuo viršutinės lentynos', setFlag: 'paimtas_stiklainis', effects: { itarumas: -11 }, result: 'Keistai sunkus ir be kvapo. Padėjai virtuvėje šalia arbatos.' },
-          { label: 'Paimti žaliai burbuliuojantį stiklainį iš apačios', chance: 0.45, onSuccess: { effects: { kantrybe: 11 }, result: 'Atnešei tikrus 2021-ųjų raugintus. Sėkmė!' }, onFail: 'd_stiklainis_boom' },
-          { label: 'Pašviesti telefono žibintuvėliu ir atidžiai išsirinkti', effects: { kantrybe: -8, itarumas: -7 }, result: 'Suradai normalius agurkus. Kartais akys padeda.' }
+          { label: 'Paimti tamsų stiklainį nuo viršutinės lentynos', setFlag: 'paimtas_stiklainis', effects: { itarumas: -12 }, result: 'Tirštas, tamsus ir keistai sunkus. Padėjai virtuvėje šalia arbatos kaip uogienę.' },
+          { label: 'Paimti žaliai burbuliuojantį stiklainį iš apačios', chance: 0.55, onSuccess: { effects: { kantrybe: 12 }, result: 'Atnešei tikrus 2021-ųjų raugintus agurkus. Sėkmė!' }, onFail: 'd_stiklainis_boom' },
+          { label: 'Pašviesti telefono žibintuvėliu ir atidžiai išsirinkti', effects: { kantrybe: -7, itarumas: -8 }, result: 'Radai normalius agurkus. Kartais akys padeda.' }
         ]
       },
       {
         id: 13, stamp: '13 • GAMTA ŠAUKIA',
-        text: 'Vidaus tualetą užėmė uošvis su 1995 m. laikraščiu ir akivaizdžiai neketina išeiti. Lauke švilpia vėjas, o medinė būdelė girgžda kaip siaubo filme.',
+        text: 'Staiga prispiria reikalas, bet vidaus tualete ką tik užsidarė uošvis su 1995 m. laikraščiu ir akivaizdžiai greit neišeis. Lauke švilpia vėjas, o kiemo būdelė girgžda kaip siaubo filme.',
         choices: [
-          { label: 'Bėgti į lauko medinę būdelę', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_tulikas' }, effects: { gyvybe: -8, kantrybe: 11 }, result: 'Buvo šalta, bet bent jau spėjai be nuostolių.' },
-          { label: 'Heroiškai kentėti koridoriuje sukandus dantis', effects: { gyvybe: -12, kantrybe: -15 }, result: 'Akyse sublizgėjo ašaros, bet durys pagaliau atsidarė.' },
-          { label: 'Stipriai pabelsti ir liepti uošviui paskubėti', chance: 0.55, onSuccess: { effects: { kantrybe: 14, itarumas: 8 }, result: 'Uošvis burbėdamas išėjo su laikraščiu po pažastimi.' }, onFail: 'd_tulikas_durys' }
+          { label: 'Bėgti į lauko medinę būdelę', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_tulikas' }, effects: { gyvybe: -7, kantrybe: 12 }, result: 'Sušalai sėdynę, bet bent jau spėjai be nuostolių.' },
+          { label: 'Heroiškai kentėti koridoriuje sukandus dantis', effects: { gyvybe: -11, kantrybe: -14 }, result: 'Akyse sublizgėjo ašaros, bet uošvis pagaliau išėjo — spėjai paskutinę sekundę.' },
+          { label: 'Stipriai pabelsti ir liepti uošviui paskubėti', chance: 0.65, onSuccess: { effects: { kantrybe: 15, itarumas: 7 }, result: 'Uošvis burbėdamas išėjo su laikraščiu po pažastimi. Spėjai laiku!' }, onFail: 'd_tulikas_durys' }
         ]
       },
       {
         id: 14, stamp: '14 • CEPELINŲ PARADAS',
-        text: 'Uošvė neša 10 litrų verdantį puodą su didžiausiais cepelinais per šviežiai išplautą linoleumą. „Ženteli, greit padėk prilaikyt!“',
+        text: 'Uošvė per šviežiai išplautą, dar šlapią linoleumą neša 10 litrų puodą su verdančiais cepelinais: „Ženteli, greit padėk prilaikyt!“',
         choices: [
-          { label: 'Šokti į priekį paimti puodo rankenų', chainCheck: { flag: 'neisvalyti_batai', deathId: 'c_batai_cepelinai' }, effects: { gyvybe: -8, itarumas: -18 }, result: 'Puodas ant stalo! Pavyko išlaikyti net lašo neišpylus.' },
-          { label: 'Atsargiai prislinkti palei sieną laikantis šaldytuvo', effects: { itarumas: 12, gyvybe: 7 }, result: 'Uošvė pastatė pati, kiek piktai murmdama, bet kojos sausos.' },
-          { label: 'Sušukti „STOP, SLIDU!“ ir pulti valyti skuduru', chance: 0.60, onSuccess: { effects: { kantrybe: 7, itarumas: -11 }, result: 'Krizei užkirstas kelias — uošvė net padėkojo.' }, onFail: 'd_cepelinai_skrydis' }
+          { label: 'Šokti į priekį paimti puodo rankenų', chainCheck: { flag: 'neisvalyti_batai', deathId: 'c_batai_cepelinai' }, effects: { gyvybe: -7, itarumas: -20 }, result: 'Puodas ant stalo! Pirštus kiek nusvilinai, bet nė lašo neišpylei.' },
+          { label: 'Atsargiai slinkti palei sieną laikantis šaldytuvo', effects: { itarumas: 11, gyvybe: 8 }, result: 'Uošvė pati padėjo puodą ant stalo ir piktai sumurmėjo, bet bent jau likai nenuplikytas.' },
+          { label: 'Sušukti „STOP, SLIDU!“ ir pulti valyti grindų skuduru', chance: 0.70, onSuccess: { effects: { kantrybe: 8, itarumas: -12 }, result: 'Krizei užkirstas kelias — grindys sausos, uošvė net padėkojo.' }, onFail: 'd_cepelinai_skrydis' }
         ]
       },
       {
         id: 15, stamp: '15 • MALKOS IR „BULGARKĖ“',
-        text: 'Uošvis kiša tau seną kampinį šlifuoklį be apsaugos: „Greit nupjauk lentas šitom šakom!“ Šalia mėtosi atšipęs kirvis.',
+        text: 'Kieme uošvis kiša tau seną kampinį šlifuoklį be apsaugos: „Greit supjauk šitas lentas malkoms!“ Šalia ant kelmo įsmigęs atšipęs kirvis.',
         choices: [
-          { label: 'Griebti „bulgarkę“ ir rodyti drąsą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_bulgarke' }, chance: 0.60, onSuccess: { effects: { itarumas: -18, kantrybe: 11 }, result: 'Lentelės supjautos! Tik akys kiek pilnos pjuvenų.' }, onFail: 'd_bulgarke_diskas' },
-          { label: 'Lėtai kapoti atšipusiu kirviu dviem rankomis', effects: { gyvybe: -12, kantrybe: -12 }, result: 'Rankos dreba, bet visi pirštai skaičiuojasi.' },
-          { label: 'Suvaidinti staigų nugaros radikulitą', effects: { itarumas: 23, gyvybe: 11 }, result: 'Uošvis tik mostelėjo ranka, bet bent jau likai ant sofos.' }
+          { label: 'Griebti „bulgarkę“ ir rodyti drąsą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_bulgarke' }, chance: 0.70, onSuccess: { effects: { itarumas: -20, kantrybe: 12 }, result: 'Supjovei! Tik akys pilnos pjuvenų, o pusė kiemo kvepia degėsiais.' }, onFail: 'd_bulgarke_diskas' },
+          { label: 'Lėtai kapoti atšipusiu kirviu dviem rankomis', effects: { gyvybe: -11, kantrybe: -11 }, result: 'Rankos dreba, ant delnų pūslės, bet bent jau visi pirštai savo vietose.' },
+          { label: 'Suvaidinti staigų nugaros radikulitą', effects: { itarumas: 21, gyvybe: 12 }, result: 'Uošvis tik piktai mostelėjo ranka, bet bent jau parėjai ilsėtis ant sofos.' }
         ]
       },
       {
         id: 16, stamp: '16 • ŠNYPŠTIMAS KATILINĖJE',
-        text: 'Iš katilinės sklinda įtartinas šnypštimas — rodyklė dreba virš raudonos linijos. Uošvis tik numoja: „Nieko, čia vėjas dūmtraukyje.“',
+        text: 'Iš katilinės sklinda įtartinas šnypštimas — žvilgtelėjus vidun matyti, kaip katilo manometro rodyklė dreba virš raudonos ribos. Uošvis tik numoja ranka: „Nieko, čia vėjas dūmtraukyje.“',
         choices: [
-          { label: 'Uždaryti sklendę ir įmesti dar porą anglies kibirų', chainCheck: { flag: 'sugadintas_katilas', deathId: 'c_katilas_boom' }, effects: { gyvybe: -12, itarumas: -11 }, result: 'Kažkas sutrinksėjo, bet dar nelaikė — liko tik garai.' },
-          { label: 'Atsargiai patikrinti apsauginį vožtuvą', chance: 0.65, onSuccess: { effects: { kantrybe: 14, gyvybe: 11 }, result: 'Garai išėjo ir spaudimas krito!' }, onFail: 'd_garai' },
-          { label: 'Ramiai išeiti į kiemą „pakvėpuoti oru“', effects: { itarumas: 15, gyvybe: 11 }, result: 'Uošvė piktai šaukia pro langą, bet čia bent jau nesprogs.' }
+          { label: 'Įmesti dar porą kibirų anglių ir uždaryti sklendę', chainCheck: { flag: 'sugadintas_katilas', deathId: 'c_katilas_boom' }, effects: { gyvybe: -11, itarumas: -12 }, result: 'Katilas grėsmingai sutrinksėjo ir spjovė debesį garų, bet šįkart atlaikė.' },
+          { label: 'Atsargiai patikrinti apsauginį vožtuvą', chance: 0.75, onSuccess: { effects: { kantrybe: 15, gyvybe: 12 }, result: 'Garai su švilpesiu išėjo ir slėgis krito!' }, onFail: 'd_garai' },
+          { label: 'Ramiai išeiti į kiemą „pakvėpuoti grynu oru“', effects: { itarumas: 14, gyvybe: 12 }, result: 'Uošvė piktai šaukia pro langą, bet lauke bent jau niekas nesprogs.' }
         ]
       },
       {
         id: 17, stamp: '17 • „UŽKURKIM SENUKĄ“',
-        text: 'Lauke temsta, garažo durys pravertos tik pusiau. Uošvis įsėda į „Passat B5“: „Palaikyk žibintuvėlį tiesiai prieš variklį, pasuksiu starterį!“',
+        text: 'Lauke temsta, garažo durys pravertos tik pusiau. Uošvis sėda į „Passat B5“ ir šaukia pro langą: „Pašviesk tiesiai į variklį, kol užkursiu!“ Už nugaros remiesi į sunkų darbastalį.',
         choices: [
-          { label: 'Stovėti tiesiai prieš bamperį laikant šviesą', chainCheck: { flag: 'pamestas_raktas_garaze', deathId: 'c_raktas_passat' }, chance: 0.65, onSuccess: { effects: { itarumas: -14 }, result: 'Passatas užsivedė su trenksmu, bet stovi vietoje.' }, onFail: 'd_passat_bumper' },
-          { label: 'Atsistoti šone prie atidarytos durų pusės', effects: { itarumas: 15, kantrybe: 7 }, result: 'Šviečia blogiau, bet išvengėme autoįvykio.' },
-          { label: 'Prieš tai liepti atidaryti abi duris plačiai', effects: { itarumas: 19, gyvybe: 7 }, result: 'Šalta, bet bent jau nenudusi nuo dūmų.' }
+          { label: 'Stovėti tiesiai prieš bamperį laikant žibintuvėlį', chainCheck: { flag: 'pamestas_raktas_garaze', deathId: 'c_raktas_passat' }, chance: 0.75, onSuccess: { effects: { itarumas: -15 }, result: '„Passatas“ su trenksmu užsikūrė, bet bent jau liko stovėti vietoje.' }, onFail: 'd_passat_bumper' },
+          { label: 'Atsistoti iš šono, toliau nuo bamperio', effects: { itarumas: 14, kantrybe: 8 }, result: 'Šviesos mažiau, bet bent jau išvengei autoįvykio.' },
+          { label: 'Pirmiausia liepti plačiai atverti abejas garažo duris', effects: { itarumas: 17, gyvybe: 8 }, result: 'Šalta, bet bent jau neuždusi nuo dūmų.' }
         ]
       },
       {
         id: 18, stamp: '18 • BLUETOOTH KOLONĖLĖ',
-        text: 'Uošvė įjungia kinišką Bluetooth kolonėlę „Pūga“ vakaro estrados radijui. Tavo telefonas paslapčia automatiškai prisijungia!',
+        text: 'Uošvė vakaro estradai įjungia kinišką „Bluetooth“ kolonėlę „Pūga“, padėtą ant sekcijos šalia šventinės vazos ir įkištą į rozetę. Tavo telefonas savaime prie jos prisijungia!',
         choices: [
-          { label: 'Nieko nedaryti ir melstis, kad niekas neparašytų', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_bt' }, effects: { itarumas: 8 }, result: 'Nieko negirdėjo — tik vieną tylų „plium“ tarp dainų.' },
-          { label: 'Šokti prie kolonėlės ir ištraukti laidą', chance: 0.60, onSuccess: { effects: { kantrybe: 11, itarumas: 8 }, result: 'Kūrinys nutrūko laiku!' }, onFail: 'd_vaza_bt' },
-          { label: 'Garsiai dainuoti kartu, kad užgožtum bet kokį garsą', effects: { kantrybe: -12, itarumas: -18 }, result: 'Niekas nesuprato, ką šaukei, bet uošvė net paplojo.' }
+          { label: 'Nieko nedaryti ir melstis, kad niekas neparašytų', chainCheck: { flag: 'slaptas_skambutis', deathId: 'c_skambutis_bt' }, effects: { itarumas: 7 }, result: 'Niekas nieko nepastebėjo — tarp dainų nuskambėjo tik vienas tylus „plium“.' },
+          { label: 'Šokti prie kolonėlės ir ištraukti maitinimo laidą', chance: 0.70, onSuccess: { effects: { kantrybe: 12, itarumas: 7 }, result: 'Kūrinys nutrūko pačiu laiku!' }, onFail: 'd_vaza_bt' },
+          { label: 'Garsiai dainuoti kartu, kad užgožtum bet kokį garsą', effects: { kantrybe: -11, itarumas: -20 }, result: 'Niekas nesuprato, ką šaukei, bet uošvė net paplojo.' }
         ]
       },
       {
         id: 19, stamp: '19 • KAIMO PIRTIES PRAGARAS',
-        text: 'Uošvis įkaitino pirtį iki +110 °C ir sako: „Tikras vyras išbūna bent ketvirtį!“ Medienos lenta beveik rūksta.',
+        text: 'Uošvis įkaitino pirtį iki +110 °C ir sako: „Tikras vyras išbūna bent ketvirtį valandos!“ Gultų lentos jau beveik rūksta.',
         choices: [
-          { label: 'Šliūkštelėti pilną samtį ant akmenų ir įrodyti', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_pirtis' }, effects: { gyvybe: -19, itarumas: -18, kantrybe: 14 }, result: 'Per plauką! Bet uošvis pagaliau pradėjo tave gerbti.' },
-          { label: 'Sėdėti ant žemiausio laiptelio šalia durų', effects: { itarumas: 15, gyvybe: 7 }, result: 'Kojoms šalta, galvai normaliai.' },
-          { label: 'Išnerti tiesiai į šaltą kiemo žolę / sniegą', chance: 0.65, onSuccess: { effects: { gyvybe: 14, kantrybe: 14 }, result: 'Širdis sustojo pusei sekundės, bet jautiesi kaip žvėris!' }, onFail: 'd_pirtis_sokas' }
+          { label: 'Šliūkštelėti pilną samtį vandens ant akmenų ir įrodyti vyriškumą', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_pirtis' }, effects: { gyvybe: -17, itarumas: -20, kantrybe: 15 }, result: 'Vos išsilaikei! Bet uošvis pagaliau pradėjo tave gerbti.' },
+          { label: 'Sėdėti ant žemiausio laiptelio šalia durų', effects: { itarumas: 14, gyvybe: 8 }, result: 'Kojoms vėsu, galvai dar pakenčiama.' },
+          { label: 'Išnerti tiesiai į šaltą kiemo žolę', chance: 0.75, onSuccess: { effects: { gyvybe: 15, kantrybe: 15 }, result: 'Širdis sustojo pusei sekundės, bet jautiesi kaip žvėris!' }, onFail: 'd_pirtis_sokas' }
         ]
       },
       {
         id: 20, stamp: '20 • ARBATA SU „UOGIENE“',
-        text: 'Uošvė pila karštą žolelių arbatą ir ištraukia tą stiklainį be etiketės: „Na, paragauk šaukštelį prie arbatos!“',
+        text: 'Uošvė pila karštą žolelių arbatą ir ištraukia stiklainį tamsios „uogienės“ be etiketės: „Na, paragauk šaukštelį prie arbatos!“',
         choices: [
-          { label: 'Nuryti didelį šaukštą be klausimų', chainCheck: { flag: 'paimtas_stiklainis', deathId: 'c_stiklainis_arbata' }, effects: { gyvybe: -8, itarumas: -14 }, result: 'Buvo tik labai senas bruknių sirupas. Gyveni!' },
-          { label: '„Netyčia“ numesti puodelį ant grindų', effects: { itarumas: 23, kantrybe: -8 }, result: 'Pora sekundžių nepatogios tylos, bet uogienės gerti nereikėjo.' },
-          { label: 'Pasiūlyti pirmą šaukštelį pačiam uošviui už sveikatą', chance: 0.55, onSuccess: { effects: { itarumas: -11, kantrybe: 11 }, result: 'Uošvis susiraukė ir pasakė „gal šiandien užteks“. Išgelbėta!' }, onFail: 'd_arbata_verda' }
+          { label: 'Nuryti didelį šaukštą be klausimų', chainCheck: { flag: 'paimtas_stiklainis', deathId: 'c_stiklainis_arbata' }, effects: { gyvybe: -7, itarumas: -15 }, result: 'Buvo tik labai senas bruknių sirupas. Gyveni!' },
+          { label: '„Netyčia“ numesti puodelį ant grindų', effects: { itarumas: 21, kantrybe: -7 }, result: 'Pora sekundžių nepatogios tylos, bet bent jau šitos „uogienės“ ragauti nereikėjo.' },
+          { label: 'Pasiūlyti pirmą šaukštelį pačiam uošviui už sveikatą', chance: 0.65, onSuccess: { effects: { itarumas: -12, kantrybe: 12 }, result: 'Uošvis pažiūrėjo į stiklainį, susiraukė ir pasakė „ai, geriau nereikia“. Išsisukai!' }, onFail: 'd_arbata_verda' }
         ]
       },
       {
         id: 21, stamp: '21 • ŠIUKŠLĖS PRIEBLANDOJE',
-        text: 'Jau visai sutemo. Uošvė įkiša lašantį maišą: „Išnešk už daržo į konteinerį“. Prie malkinės tamsoje sužimba pora žalių akių.',
+        text: 'Jau visai sutemo. Uošvė įkiša lašantį maišą: „Išnešk už daržo į konteinerį.“ Prie malkinės tamsoje sužimba pora žalių akių.',
         choices: [
-          { label: 'Eiti tiesiai pro malkinę iki konteinerio', chainCheck: { flag: 'uzgauliojai_suni', deathId: 'c_suo_ambush' }, effects: { gyvybe: 4, kantrybe: 7 }, result: 'Akys buvo tik kaimyno katė. Šiukšlės išmestos!' },
-          { label: 'Mesti maišą iš tolo ir bėgti atgal', chance: 0.60, onSuccess: { effects: { kantrybe: 14 }, result: 'Taiklus metimas! Niekas neišgirdo.' }, onFail: 'd_tvora_kastuvas' },
-          { label: 'Įsijungti žibintuvėlį ir pabarškinti dangčiu', effects: { itarumas: 12, gyvybe: 7 }, result: 'Triukšminga, bet visas kaimas išsigando pirmiau už tave.' }
+          { label: 'Eiti tiesiai pro malkinę iki konteinerio', chainCheck: { flag: 'uzgauliojai_suni', deathId: 'c_suo_ambush' }, effects: { gyvybe: 4, kantrybe: 8 }, result: 'Tai buvo tik kaimyno katė. Šiukšlės išmestos!' },
+          { label: 'Mesti maišą iš tolo ir bėgti atgal', chance: 0.70, onSuccess: { effects: { kantrybe: 15 }, result: 'Taiklus metimas! Niekas neišgirdo.' }, onFail: 'd_tvora_kastuvas' },
+          { label: 'Įsijungti telefono žibintuvėlį ir garsiai pabarškinti konteinerio dangčiu', effects: { itarumas: 11, gyvybe: 8 }, result: 'Triukšminga, bet akys iškart dingo — o visas kaimas išsigando pirmiau už tave.' }
         ]
       },
       {
         id: 22, stamp: '22 • PALĖPĖS ANTENA',
-        text: 'Prieš pat vakaro žinias miršta televizoriaus signalas! Uošvė su ašaromis: „Palypėk, ženteli, pasuk anteną truputį į šoną!“',
+        text: 'Prieš pat „Panoramą“ dingsta seno kineskopinio televizoriaus signalas! Uošvė vos neverkia: „Palypėk į palėpę, ženteli, pasuk anteną truputį į šoną!“',
         choices: [
-          { label: 'Lipti kreivomis medinėmis kopėčiomis tamsoje', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_kopecios' }, chance: 0.60, onSuccess: { effects: { itarumas: -22, kantrybe: 7 }, result: 'Signalas grįžo! Žinios eina kristališkai.' }, onFail: 'd_kopecios' },
-          { label: 'Stipriai trenkti delnu į televizoriaus šoną', chance: 0.60, onSuccess: { effects: { kantrybe: 18, itarumas: -11 }, result: 'Klasikinė lietuviška inžinerija veikia!' }, onFail: 'd_crt_tv' },
-          { label: 'Pasakyti „internete pažiūrėsim žinias“', effects: { itarumas: 23, kantrybe: -8 }, result: 'Uošvė pasižiūrėjo lyg būtum iš kitos planetos, bet kojos liko ant žemės.' }
+          { label: 'Lipti kreivomis medinėmis kopėčiomis tamsoje', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_kopecios' }, chance: 0.70, onSuccess: { effects: { itarumas: -24, kantrybe: 8 }, result: 'Signalas grįžo! Vaizdas — nepriekaištingas.' }, onFail: 'd_kopecios' },
+          { label: 'Stipriai trenkti delnu į televizoriaus šoną', chance: 0.70, onSuccess: { effects: { kantrybe: 20, itarumas: -12 }, result: 'Klasikinė lietuviška inžinerija veikia!' }, onFail: 'd_crt_tv' },
+          { label: 'Pasakyti „internete pažiūrėsim žinias“', effects: { itarumas: 21, kantrybe: -7 }, result: 'Uošvė pažiūrėjo į tave lyg į ateivį iš kitos planetos, bet bent jau kojos liko ant žemės.' }
         ]
       },
       {
         id: 23, stamp: '23 • POLITINIS KARAS',
-        text: 'Valgant desertą ore staiga pakimba mirtinas klausimas: „Na, ženteli, o tu pats už ką balsavai?“ Šakutės sustingo ore.',
+        text: 'Valgant desertą staiga pakimba mirtinas klausimas: „Na, ženteli, o už ką tu pats balsavai?“ Šakutės sustingo ore.',
         choices: [
-          { label: 'Pasakyti atvirą, be cenzūros nuomonę', chance: 0.15, onSuccess: { effects: { kantrybe: 28 }, result: 'Nustebinai net pats save — abu sutiko ir nutilo!' }, onFail: 'd_politika' },
-          { label: 'Sumurmėti „aš visais vienodai nepatenkintas“', effects: { kantrybe: -8, itarumas: -14 }, result: 'Auksinė lietuviška klasika! Visi pritarė ir toliau valgė.' },
-          { label: '„Netyčia“ numesti stiklinę, kad pasikeistų tema', effects: { itarumas: 15, kantrybe: 11 }, result: 'Pabėgai nuo politikos tiesiai į valymo darbus, bet likai gyvas.' }
+          { label: 'Pasakyti atvirą nuomonę be jokios cenzūros', chance: 0.25, onSuccess: { effects: { kantrybe: 31 }, result: 'Nustebinai net pats save — abu sutiko ir nutilo!' }, onFail: 'd_politika' },
+          { label: 'Sumurmėti „aš visais vienodai nepatenkintas“', effects: { kantrybe: -7, itarumas: -15 }, result: 'Auksinė lietuviška klasika! Visi pritarė ir toliau valgė.' },
+          { label: '„Netyčia“ numesti stiklinę, kad pasikeistų tema', effects: { itarumas: 14, kantrybe: 12 }, result: 'Pabėgai nuo politikos tiesiai į valymo darbus, bet likai gyvas.' }
         ]
       },
       {
         id: 24, stamp: '24 • „DAR PASIIMK STIKLAINIŲ!“',
-        text: 'Pagaliau atsisveikinimas! Uošvė sukrauna 14 kg marinuotų moliūgų, burokėlių ir lašančių maišų: „Paimk visus iškart, nereikės vaikščiot!“',
+        text: 'Pagaliau atsisveikinimas! Ant prieangio laiptų uošvė į lašančius maišus sukrauna 14 kg marinuotų moliūgų ir burokėlių: „Paimk visus iškart, nereikės dukart vaikščiot!“',
         choices: [
-          { label: 'Bėgti prie mašinos su visais 14 kg vienu kartu', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_laiptai' }, effects: { gyvybe: -15, kantrybe: 7 }, result: 'Nugarai skauda, bet maišai bagažinėje!' },
-          { label: 'Mandagiai nunešti per du kartus', effects: { itarumas: -11, kantrybe: -8 }, result: 'Saugiai ir oriai. Liko paskutinis metras iki laisvės.' },
-          { label: 'Bandyti pusę paslėpti už kabyklos', chance: 0.50, onSuccess: { effects: { kantrybe: 18 }, result: 'Operacija „Moliūgas“ pavyko — pusė liko sodyboje!' }, onFail: 'd_stiklainiai_laiptai' }
+          { label: 'Bėgti prie mašinos su visais 14 kg vienu kartu', chainCheck: { flag: 'sugedusi_misraine', deathId: 'c_misraine_laiptai' }, effects: { gyvybe: -14, kantrybe: 8 }, result: 'Nugarą skauda, bet maišai jau bagažinėje!' },
+          { label: 'Mandagiai nunešti per du kartus', effects: { itarumas: -12, kantrybe: -7 }, result: 'Saugiai ir oriai. Liko paskutinis žingsnis iki laisvės.' },
+          { label: 'Bandyti pusę stiklainių paslėpti už prieangio spintelės', chance: 0.60, onSuccess: { effects: { kantrybe: 20 }, result: 'Operacija „Moliūgas“ pavyko — pusė liko sodyboje!' }, onFail: 'd_stiklainiai_laiptai' }
         ]
       },
       {
         id: 25, stamp: '25 • PABĖGIMO FINIŠAS',
-        text: 'Tu mašinoje! Langai aprasoję, lauke tamsu, kaimynai spokso pro užuolaidas, o kreivi vartai pusiau užverti. Liko paskutinis sprendimas iki išvažiavimo!',
+        text: 'Tu jau mašinoje, žmona sėdi šalia. Langai aprasoję, lauke tamsu, kaimynai spokso pro užuolaidas, o kreivi vartai pusiau užverti. Liko paskutinis sprendimas iki išvažiavimo!',
         choices: [
-          { label: 'Paspauti gazą atbuline tiesiai per tamsų tarpą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_griovys' }, chance: 0.55, onSuccess: { victory: true, result: 'Su cypiančiomis padangomis išlėkei į plentą — IŠGYVENAI!' }, onFail: 'd_griovys_finisas' },
-          { label: 'Lėtai nuvalyti stiklą ir išvažiuoti 5 km/h greičiu', victory: true, result: 'Lėtai, ramiai, be vieno įbrėžimo išsukai iš kiemo. Už lango — tamsa ir laisvė!' },
+          { label: 'Įkalti atbulinę pavarą ir spausti gazą per tamsų tarpą', chainCheck: { flag: 'isgertas_samagonas', deathId: 'c_samagonas_griovys' }, chance: 0.65, onSuccess: { victory: true, result: 'Su cypiančiomis padangomis išlėkei į plentą — IŠGYVENAI!' }, onFail: 'd_griovys_finisas' },
+          { label: 'Kruopščiai nuvalyti stiklą ir lėtai išvažiuoti 5 km/h greičiu', victory: true, result: 'Lėtai, ramiai, be jokio įbrėžimo išsukai į kelią. Už lango — tamsa ir laisvė!' },
           { label: 'Pabėgti pėsčiomis palikus žmoną ir mašiną', directDeath: 'd_zmona_finisas' }
         ]
       }
@@ -1765,7 +1938,65 @@
       });
     });
 
-    document.getElementById('btn-start').addEventListener('click', startRun);
+        // === TAISYKLIŲ MODALAS ===
+    let rulesPendingStart = false;
+    const rulesModalEl = document.getElementById('rules-modal');
+    const rulesSubtitleEl = document.getElementById('rules-subtitle');
+    const rulesConfirmBtn = document.getElementById('btn-rules-confirm');
+    const rulesDeathsCell = document.getElementById('rules-deaths-cell');
+
+    function updateRulesDeathsText() {
+      if (!rulesDeathsCell || typeof DEATHS !== 'object' || !DEATHS) return;
+      const list = Object.values(DEATHS);
+      const busenos = list.filter(d => d && d.type === 'BŪSENOS').length;
+      const grand = list.filter(d => d && d.type === 'GRANDININĖ').length;
+      const ties = list.filter(d => d && d.type === 'TIESIOGINĖ').length;
+      if (busenos + grand + ties === list.length) {
+        rulesDeathsCell.innerHTML =
+          `Kiekviena rasta mirtis saugoma automatiškai. Visas katalogas — <strong>${list.length}</strong>: ` +
+          `${busenos} būsenos, ${grand} grandininių ir ${ties} tiesioginių.`;
+      } else {
+        rulesDeathsCell.innerHTML =
+          `Kiekviena rasta mirtis saugoma automatiškai. Visas katalogas — <strong>${list.length}</strong>.`;
+      }
+    }
+
+    function openRules(startAfter) {
+      rulesPendingStart = Boolean(startAfter);
+      updateRulesDeathsText();
+      if (rulesPendingStart) {
+        rulesSubtitleEl.textContent = 'Prieš pradedant dieną — greitos taisyklės';
+        rulesConfirmBtn.textContent = 'SUPRATAU, PRADEDAM →';
+      } else {
+        rulesSubtitleEl.textContent = 'Mechanikos, skaičiai ir išgyvenimo ribos';
+        rulesConfirmBtn.textContent = 'UŽDARYTI';
+      }
+      rulesModalEl.classList.add('open');
+      rulesModalEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeRules() {
+      rulesModalEl.classList.remove('open');
+      rulesModalEl.setAttribute('aria-hidden', 'true');
+      rulesPendingStart = false;
+    }
+
+    rulesConfirmBtn.addEventListener('click', () => {
+      const shouldStart = rulesPendingStart;
+      closeRules();
+      if (shouldStart) startRun();
+    });
+    document.getElementById('btn-close-rules').addEventListener('click', closeRules);
+    document.getElementById('btn-rules-menu').addEventListener('click', () => openRules(false));
+    document.getElementById('btn-rules-game').addEventListener('click', () => openRules(false));
+    rulesModalEl.addEventListener('click', (e) => {
+      if (e.target === rulesModalEl) closeRules();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && rulesModalEl.classList.contains('open')) closeRules();
+    });
+
+    document.getElementById('btn-start').addEventListener('click', () => openRules(true));
     document.getElementById('btn-retry-death').addEventListener('click', startRun);
     document.getElementById('btn-play-again').addEventListener('click', startRun);
 
